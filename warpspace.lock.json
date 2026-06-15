@@ -1,10 +1,10 @@
 {
   "kind": "warpspace.constellation-lock.v1",
   "version": 1,
-  "lockedAt": "2026-06-15T11:01:16.831Z",
+  "lockedAt": "2026-06-15T13:15:16.727Z",
   "manifest": {
     "path": "warpspace.toml",
-    "sha256": "3201c6738811cbd3a7b2f71be0065b6aa4bfeb87bb944902679e5a93fb756c7a"
+    "sha256": "b377d7cbd2bdfc2d2c9d97496e4b3602861693bfb3f1c0f5e763e2b1f124a56a"
   },
   "warpspace": {
     "name": "jim",
@@ -62,8 +62,8 @@
     {
       "name": "continuum",
       "git": "git@github.com:flyingrobots/continuum.git",
-      "rev": "885695070b70a6d4c6ed3ac4c419ab658bb2cff3",
-      "resolved": "885695070b70a6d4c6ed3ac4c419ab658bb2cff3",
+      "rev": "94e77de3085b021363ec7a196f451b2130bbdab5",
+      "resolved": "94e77de3085b021363ec7a196f451b2130bbdab5",
       "path": "continuum",
       "resolution": "literal-sha"
     }

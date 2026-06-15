@@ -51,7 +51,7 @@ path = "warp-ttd"
 # Continuum provides the warpspace tooling and docs this manifest follows.
 [repos.continuum]
 git = "git@github.com:flyingrobots/continuum.git"
-rev = "885695070b70a6d4c6ed3ac4c419ab658bb2cff3"
+rev = "94e77de3085b021363ec7a196f451b2130bbdab5"
 path = "continuum"
 
 [crates]
