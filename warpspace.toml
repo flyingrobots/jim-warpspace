@@ -1,0 +1,80 @@
+version = 1
+
+[warpspace]
+name = "jim"
+
+[runtime.default]
+kind = "devcontainer"
+mount = "/warpspaces/jim"
+
+[runtime.default.image]
+ref = "mcr.microsoft.com/devcontainers/base:ubuntu"
+
+[runtime.default.env]
+JIM_WARPSPACE_ROOT = "/warpspaces/jim"
+
+# Jedit is the anchor checkout already present under this root.
+[repos.jedit]
+git = "git@github.com:flyingrobots/jedit.git"
+rev = "6a1ca2d057710de6781519fc605fd8cfb9462bb5"
+path = "jedit"
+
+# Echo has no package pin in jedit; use the local integration checkout.
+[repos.echo]
+git = "git@github.com:flyingrobots/echo.git"
+rev = "a10a36469f80d617f717656e1610d7a333c27c8e"
+path = "echo"
+
+# Jedit's structural-history generator installs wesley-cli 0.0.4.
+[repos.wesley]
+git = "git@github.com:flyingrobots/wesley.git"
+rev = "9563173aefac30f5d4ef5f76db1d5be2566d244b"
+path = "wesley"
+
+# Jedit depends on @flyingrobots/bijou packages at 7.0.0.
+[repos.bijou]
+git = "git@github.com:flyingrobots/bijou.git"
+rev = "120a3e3453c249397be2917f6a887932bd12f9fe"
+path = "bijou"
+
+# Jedit depends on @flyingrobots/graft 0.7.1.
+[repos.graft]
+git = "git@github.com:flyingrobots/graft.git"
+rev = "bb2f48bac27f429f12d1359129cab6a0b7602fa9"
+path = "graft"
+
+[repos.warp-ttd]
+git = "git@github.com:flyingrobots/warp-ttd.git"
+rev = "4da1cb622603c94f36737d7eb78fc74c592f67f6"
+path = "warp-ttd"
+
+# Continuum provides the warpspace tooling and docs this manifest follows.
+[repos.continuum]
+git = "git@github.com:flyingrobots/continuum.git"
+rev = "885695070b70a6d4c6ed3ac4c419ab658bb2cff3"
+path = "continuum"
+
+[crates]
+wesley-cli = "0.0.4"
+
+[packages]
+"@flyingrobots/bijou" = "7.0.0"
+"@flyingrobots/graft" = "0.7.1"
+
+[contracts.jedit-structural-history]
+repo = "jedit"
+schema = "contracts/jedit/structural-history.graphql"
+generator_repo = "wesley"
+generator = "wesley-cli 0.0.4"
+
+[contracts.jedit-text-buffer-optic]
+repo = "jedit"
+schema = "contracts/jedit/text-buffer-optic.graphql"
+generator_repo = "wesley"
+generator = "wesley-cli"
+
+[contracts.jedit-rope]
+repo = "jedit"
+schema = "contracts/jedit/rope.graphql"
+generator_repo = "wesley"
+generator = "wesley-cli"

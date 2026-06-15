@@ -1,0 +1,9 @@
+{
+  "name": "jim runtime",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "workspaceFolder": "/warpspaces/jim",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/warpspaces/jim,type=bind,consistency=cached",
+  "remoteEnv": {
+    "JIM_WARPSPACE_ROOT": "/warpspaces/jim"
+  }
+}
