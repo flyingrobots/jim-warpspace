@@ -16,7 +16,7 @@ JIM_WARPSPACE_ROOT = "/warpspaces/jim"
 # Jedit is the anchor checkout already present under this root.
 [repos.jedit]
 git = "git@github.com:flyingrobots/jedit.git"
-rev = "6a1ca2d057710de6781519fc605fd8cfb9462bb5"
+rev = "208e22afa1c2dc60ca5018a1a99a8ffafb505d9e"
 path = "jedit"
 
 # Echo has no package pin in jedit; use the local integration checkout.
@@ -51,7 +51,7 @@ path = "warp-ttd"
 # Continuum provides the warpspace tooling and docs this manifest follows.
 [repos.continuum]
 git = "git@github.com:flyingrobots/continuum.git"
-rev = "94e77de3085b021363ec7a196f451b2130bbdab5"
+rev = "a0023fed73f3e42715c1c4ba34e122b719e59ed6"
 path = "continuum"
 
 [crates]
