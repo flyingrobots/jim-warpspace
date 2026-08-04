@@ -13,17 +13,28 @@ ref = "mcr.microsoft.com/devcontainers/base:ubuntu"
 [runtime.default.env]
 JIM_WARPSPACE_ROOT = "/warpspaces/jim"
 
-# Jedit is the anchor checkout already present under this root.
+# Jedit is the anchor checkout already present under this root. Pinned to
+# origin/main.
 [repos.jedit]
 git = "git@github.com:flyingrobots/jedit.git"
-rev = "208e22afa1c2dc60ca5018a1a99a8ffafb505d9e"
+rev = "c70e12d73b4b00bc92412bab67e1761f7dd22f82"
 path = "jedit"
 
-# Echo has no package pin in jedit; use the local integration checkout.
+# Echo has no package pin in jedit. Pinned to the Echo commit that hello-echo
+# proves Edict against, so this workspace and hello-echo/producers.lock.json
+# describe the same Edict/Echo pair. This is also origin/main.
 [repos.echo]
 git = "git@github.com:flyingrobots/echo.git"
-rev = "a10a36469f80d617f717656e1610d7a333c27c8e"
+rev = "c354d531679861fb7bbd52ab7b7703807909ab86"
 path = "echo"
+
+# Edict is the source of the operation law that is intended to replace jedit's
+# transitional Rust handlers. Pinned to the Edict commit hello-echo proves
+# against, matching hello-echo/producers.lock.json. This is also origin/main.
+[repos.edict]
+git = "git@github.com:flyingrobots/edict.git"
+rev = "df80f92ad6242c6da31a64224666fd37aa43b0d0"
+path = "edict"
 
 # Jedit's structural-history generator installs wesley-cli 0.0.4.
 [repos.wesley]
@@ -37,18 +48,22 @@ git = "git@github.com:flyingrobots/bijou.git"
 rev = "120a3e3453c249397be2917f6a887932bd12f9fe"
 path = "bijou"
 
-# Jedit depends on @flyingrobots/graft 0.7.1.
+# Jedit depends on @flyingrobots/graft 0.11.1; this is that release tag.
 [repos.graft]
 git = "git@github.com:flyingrobots/graft.git"
-rev = "bb2f48bac27f429f12d1359129cab6a0b7602fa9"
+rev = "8703e59029d44accfe404c38adb0079c4720ea75"
 path = "graft"
 
+# Pinned to origin/main; no jedit package or crate pin constrains this.
 [repos.warp-ttd]
 git = "git@github.com:flyingrobots/warp-ttd.git"
-rev = "4da1cb622603c94f36737d7eb78fc74c592f67f6"
+rev = "cf539b45047a1b44faa54bd462bc4ef4457bad64"
 path = "warp-ttd"
 
 # Continuum provides the warpspace tooling and docs this manifest follows.
+# Deliberately NOT origin/main: `qw warpspace locate` and the runtime
+# projection commands live only on feature/qw-runtime-commands, which is
+# unmerged. Repin to main once that branch lands.
 [repos.continuum]
 git = "git@github.com:flyingrobots/continuum.git"
 rev = "a0023fed73f3e42715c1c4ba34e122b719e59ed6"
@@ -59,7 +74,7 @@ wesley-cli = "0.0.4"
 
 [packages]
 "@flyingrobots/bijou" = "7.0.0"
-"@flyingrobots/graft" = "0.7.1"
+"@flyingrobots/graft" = "0.11.1"
 
 [contracts.jedit-structural-history]
 repo = "jedit"

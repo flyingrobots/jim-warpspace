@@ -1,6 +1,7 @@
 /bijou/
 /continuum/
 /echo/
+/edict/
 /graft/
 /jedit/
 /warp-ttd/
@@ -8,5 +9,6 @@
 
 /.graft/
 /.warpspace/
+/worktrees/
 
 .DS_Store

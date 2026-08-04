@@ -1,10 +1,10 @@
 {
   "kind": "warpspace.constellation-lock.v1",
   "version": 1,
-  "lockedAt": "2026-06-26T03:30:09.060Z",
+  "lockedAt": "2026-08-04T10:30:48.979Z",
   "manifest": {
     "path": "warpspace.toml",
-    "sha256": "8cfb4f96c97b1405bffae118081521ecedd40e08ad48827724ad6de0898e60fc"
+    "sha256": "2af11ca9e04e2d8f7ee02f0247f31cf6a4671468e2c15c9535bce1bed8960bc4"
   },
   "warpspace": {
     "name": "jim",
@@ -14,17 +14,25 @@
     {
       "name": "jedit",
       "git": "git@github.com:flyingrobots/jedit.git",
-      "rev": "208e22afa1c2dc60ca5018a1a99a8ffafb505d9e",
-      "resolved": "208e22afa1c2dc60ca5018a1a99a8ffafb505d9e",
+      "rev": "c70e12d73b4b00bc92412bab67e1761f7dd22f82",
+      "resolved": "c70e12d73b4b00bc92412bab67e1761f7dd22f82",
       "path": "jedit",
       "resolution": "literal-sha"
     },
     {
       "name": "echo",
       "git": "git@github.com:flyingrobots/echo.git",
-      "rev": "a10a36469f80d617f717656e1610d7a333c27c8e",
-      "resolved": "a10a36469f80d617f717656e1610d7a333c27c8e",
+      "rev": "c354d531679861fb7bbd52ab7b7703807909ab86",
+      "resolved": "c354d531679861fb7bbd52ab7b7703807909ab86",
       "path": "echo",
+      "resolution": "literal-sha"
+    },
+    {
+      "name": "edict",
+      "git": "git@github.com:flyingrobots/edict.git",
+      "rev": "df80f92ad6242c6da31a64224666fd37aa43b0d0",
+      "resolved": "df80f92ad6242c6da31a64224666fd37aa43b0d0",
+      "path": "edict",
       "resolution": "literal-sha"
     },
     {
@@ -46,16 +54,16 @@
     {
       "name": "graft",
       "git": "git@github.com:flyingrobots/graft.git",
-      "rev": "bb2f48bac27f429f12d1359129cab6a0b7602fa9",
-      "resolved": "bb2f48bac27f429f12d1359129cab6a0b7602fa9",
+      "rev": "8703e59029d44accfe404c38adb0079c4720ea75",
+      "resolved": "8703e59029d44accfe404c38adb0079c4720ea75",
       "path": "graft",
       "resolution": "literal-sha"
     },
     {
       "name": "warp-ttd",
       "git": "git@github.com:flyingrobots/warp-ttd.git",
-      "rev": "4da1cb622603c94f36737d7eb78fc74c592f67f6",
-      "resolved": "4da1cb622603c94f36737d7eb78fc74c592f67f6",
+      "rev": "cf539b45047a1b44faa54bd462bc4ef4457bad64",
+      "resolved": "cf539b45047a1b44faa54bd462bc4ef4457bad64",
       "path": "warp-ttd",
       "resolution": "literal-sha"
     },
@@ -73,7 +81,7 @@
   },
   "packages": {
     "@flyingrobots/bijou": "7.0.0",
-    "@flyingrobots/graft": "0.7.1"
+    "@flyingrobots/graft": "0.11.1"
   },
   "runtime": {
     "default": {

@@ -1,8 +1,8 @@
 # Jim WARPspace
 
 This directory is the local Jedit/Jim development constellation. It keeps
-Jedit next to isolated sibling checkouts so work on Echo, Wesley, Bijou, Graft,
-Warp-TTD, or Continuum can happen without changing the other copies under
+Jedit next to isolated sibling checkouts so work on Echo, Edict, Wesley, Bijou,
+Graft, Warp-TTD, or Continuum can happen without changing the other copies under
 `/Users/james/git`.
 
 ## Layout
@@ -11,17 +11,27 @@ Warp-TTD, or Continuum can happen without changing the other copies under
 jim/
   jedit/
   echo/
+  edict/
   wesley/
   continuum/
   warp-ttd/
   bijou/
   graft/
+  docs/
   warpspace.toml
   warpspace.lock.json
 ```
 
 `warpspace.toml` is the human-editable intent file. `warpspace.lock.json` pins
 the exact Git coordinates that were verified for this workspace.
+
+Echo and Edict are pinned to the same pair that
+[`hello-echo/producers.lock.json`](https://github.com/flyingrobots/hello-echo)
+proves against, so this constellation and that repository describe one
+Edict/Echo basis rather than two.
+
+`docs/jim-on-edict.md` analyses what it would take to replace Jim's transitional
+Rust operation handlers with Edict-authored law.
 
 ## Verify
 
