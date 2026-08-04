@@ -22,13 +22,23 @@ jim/
   warpspace.lock.json
 ```
 
-`warpspace.toml` is the human-editable intent file. `warpspace.lock.json` pins
-the exact Git coordinates that were verified for this workspace.
+`warpspace.toml` is the human-editable intent file. `warpspace.lock.json`
+records the exact Git coordinates selected for this workspace. Locking proves
+coordinate identity and reproducibility. It does not prove that the pinned
+repositories work together.
 
-Echo and Edict are pinned to the same pair that
+Echo and Edict are pinned to the producer pair that
 [`hello-echo/producers.lock.json`](https://github.com/flyingrobots/hello-echo)
-proves against, so this constellation and that repository describe one
-Edict/Echo basis rather than two.
+is proven against. That pair is witnessed **for hello-echo's Roadmap A and A.1
+suites**. It is not evidence about Jim: no Jedit build, test, or Edict-authored
+text mutation has been run against it. The correct status for the Jim/Edict
+basis is aligned, not proven.
+
+The `echo/` checkout is also not currently at its selected coordinate — it
+holds active work on `cycle/660-causal-receipt-history`, which was deliberately
+left in place. A clean checkout of the selected Echo coordinate therefore does
+not exist inside this workspace, so `warpspace verify` reports a head mismatch
+by design rather than by accident.
 
 `docs/jim-on-edict.md` analyses what it would take to replace Jim's transitional
 Rust operation handlers with Edict-authored law.

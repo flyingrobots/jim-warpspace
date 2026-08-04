@@ -32,13 +32,22 @@ the law. That is hand-written Rust in
 `jedit/native/jedit-echo-host/src/contract.rs@c70e12d7` — 266 lines, an
 executor/footprint/plan triple per mutation plus the observer:
 
-- `create_buffer_executor` (#L80), `create_buffer_footprint` (#L89), `create_plan` (#L99)
-- `replace_range_executor` (#L111), `replace_range_footprint` (#L120), `replace_plan` (#L130)
-- `declare_checkpoint_executor` (#L144), `declare_checkpoint_footprint` (#L153), `declare_checkpoint_plan` (#L163)
+- `create_buffer_executor` (#L80), `create_buffer_footprint` (#L89),
+  `create_plan` (#L99)
+- `replace_range_executor` (#L111), `replace_range_footprint` (#L120),
+  `replace_plan` (#L130)
+- `declare_checkpoint_executor` (#L144), `declare_checkpoint_footprint` (#L153),
+  `declare_checkpoint_plan` (#L163)
 - `observe_text_window` (#L198)
 
-That is the whole thing to be replaced. It is a small target — which is the good
-news.
+That is the whole surface to be replaced. It is a small *code* target. It is not
+a small *semantic* target, and the line count should not be read as an effort
+estimate. Replacing those handlers means restating, in law: byte versus
+character versus grapheme coordinates, range legality, stale observation,
+authority and aperture, persistent path-copy and structural sharing, a
+deterministic obstruction taxonomy, restart and replay, receipt contents, retry
+semantics, and demonstrated equivalence with the handler being removed. The
+code is compact. The meaning is not.
 
 ## What the proven path looks like
 
@@ -98,11 +107,25 @@ capability lawpacks (`edict/fixtures/lawpack/@df80f92a`):
 | `workspace-snapshot` | bounded external workspace observation |
 | `workspace-patch` | basis-bound external patch application |
 
-None of them can express a path-copy rope mutation over Echo's worldline graph.
-Jim's `replaceRangeAsTick` is not a cell create; it is a structural graph
-rewrite with a footprint. Something like `causal.rope@1` — exporting range
-replacement, checkpoint declaration, and bounded window reading — does not
-exist and is the long pole.
+None of them can express a persistent-sequence mutation over Echo's worldline
+graph. Jim's `replaceRangeAsTick` is not a cell create; it is a structural graph
+rewrite with a footprint. That capability does not exist and is the long pole.
+
+Its shape matters more than its existence. The capability must **not** be
+`jim.rope.pathCopyMutation@1` — Edict owns law, and Echo or native code owns the
+efficient persistent-data-structure mechanics. The right target is a generic
+primitive along the lines of:
+
+```text
+causal.sequence.splice@1
+```
+
+carrying sequence identity, expected basis, coordinate domain, start and end,
+replacement bytes, authority, and resource bounds; returning the admitted new
+sequence root, a canonical result, structural-sharing evidence, and a typed
+obstruction. Jim's insert, delete, and replace all lower to one splice. One
+lawful primitive beats three near-identical bespoke mutations, and it is
+reusable by the next consumer that needs an ordered sequence.
 
 Lawpacks are generator-owned artifacts in Edict, not hand-written: built by
 `cargo xtask lawpack-goldens --write`, and the generator validates each one by
@@ -112,27 +135,40 @@ successful Target IR lowering before emitting bytes
 
 ## The slice, in order
 
-1. **Decide where rope law lives.** Is `causal.rope@1` a portable Edict
-   capability (like `causal.cell@1`), or a Jim-owned application capability? The
-   answer determines whether this work lands in Edict or in jedit. *This is a
-   James call and it blocks everything below.*
+1. **Decide where splice law lives.** Is `causal.sequence.splice@1` a portable
+   Edict capability (like `causal.cell@1`), or a Jim-owned application
+   capability? Portable is the better bet — an ordered sequence is not a Jim
+   concept — but the answer determines whether this work lands in Edict or in
+   jedit. *This is a James call and it blocks everything below.*
 2. **Author the lawpack.** Manifest, exports, direct declarative Echo adapter,
    and generic Echo operation-lowering configuration — mirroring the causal-cell
    fixture layout. The existing Rust footprints in `contract.rs` are the
    specification for what the adapter must declare.
-3. **Port one operation, not four.** `declareCheckpoint` is the smallest — it
-   writes a declaration node and touches no rope structure. Prove the whole
-   corridor on it before attempting `replaceRangeAsTick`.
+3. **Port one operation, not four.** Two candidates, and the choice is a real
+   trade. `declareCheckpoint` is smallest — it writes a declaration node and
+   touches no rope structure — so it derisks the *corridor* cheaply, but it
+   never exercises the splice capability and so proves nothing about the long
+   pole. `replaceRangeAsTick` is the honest first slice: it is the operation
+   that forces the capability to exist. Prefer it unless the build boundary
+   itself proves troublesome, in which case use `declareCheckpoint` purely as a
+   corridor smoke test and do not count it as progress on the capability.
 4. **Stand up a Jim build boundary** modelled on `hello-echo/tests/build.sh`,
    with a `producers.lock.json` pinning Edict and Echo. The warpspace now pins
    the same pair, so these agree by construction.
-5. **Run both authorities side by side.** The generated Wesley package and the
-   Edict package should produce identical graph effects for the same request
-   before either is removed. hello-echo's own lesson (`graft#228` comment) is
-   that removing the old path first deletes the tests that would catch the new
-   one being wrong.
-6. **Then `replaceRangeAsTick`,** then `createBufferWorldline`, then the
-   `textWindow` observer, then retire `contract.rs`.
+5. **Run the Edict path in shadow first.** The existing Rust handler stays
+   authoritative; the Edict package executes beside it as a candidate. Compare
+   resulting text, resulting logical root, obstruction classification, restart,
+   and replay over recorded and randomized command traces. Only when that corpus
+   is clean does authority change hands — and then the old handler is retained
+   briefly as the shadow oracle before deletion. hello-echo's own lesson
+   (`graft#228` comment) is that removing the old path first deletes the tests
+   that would catch the new one being wrong.
+6. **Ring the bell by deleting something.** The milestone is not "Jim runs
+   Edict." It is: one real command is authored in Edict, crosses the independent
+   verifier, is admitted and scheduled by Echo, executes through a *generic*
+   sequence capability, survives restart and replay, refuses a stale basis with
+   a typed obstruction — and one transitional Rust handler is actually removed
+   from `contract.rs`. Deletion is the evidence. Then the next operation.
 
 ## Open questions I could not answer from the source
 
@@ -140,10 +176,12 @@ successful Target IR lowering before emitting bytes
   language fixture whose digests are all-zero placeholders. hello-echo's proven
   coverage is cell-create plus external observe/patch. Read-side lowering and
   execution may be expressible but unproven.
-- **Can a lawpack adapter express path-copy?** The causal-cell adapter is 719
-  bytes of declarative CBOR. Whether the declarative adapter form is expressive
-  enough for rope structural sharing, or whether it would need extension, is not
-  something I could determine without reading the adapter schema.
+- ~~**Can a lawpack adapter express path-copy?**~~ *Withdrawn — the question was
+  malformed.* It presumed Edict must describe the rope mechanics. It must not.
+  Edict declares the splice law and its evidence contract; the native capability
+  performs the path-copy. The open question is therefore not expressiveness but
+  the **evidence contract**: what structural-sharing witness must a splice
+  settlement retain for an untouched-subtree identity claim to be checkable?
 - **Does this compete with Roadmap B?** Graft is the named consumer for Echo
   hosting (`graft#232`). A rope capability is not on that path. Doing Jim first
   would either delay Graft or need to be justified as sharpening the capability
