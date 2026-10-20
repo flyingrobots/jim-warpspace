@@ -27,12 +27,22 @@ records the exact Git coordinates selected for this workspace. Locking proves
 coordinate identity and reproducibility. It does not prove that the pinned
 repositories work together.
 
-Echo and Edict are pinned to the producer pair that
-[`hello-echo/producers.lock.json`](https://github.com/flyingrobots/hello-echo)
-is proven against. That pair is witnessed **for hello-echo's Roadmap A and A.1
-suites**. It is not evidence about Jim: no Jedit build, test, or Edict-authored
-text mutation has been run against it. The correct status for the Jim/Edict
-basis is aligned, not proven.
+Echo and Edict are selected at the commits Jedit is pinned to, and the
+`prove` workflow (`.github/workflows/prove.yml`) proves the selection on every
+change to this repository. It checks out the selected Jedit, Echo, and Edict
+commits, regenerates Jedit for that Echo and Edict with
+`jedit/scripts/deps/echo-edict-relock.mjs`, and fails unless that changes
+nothing, so Jedit's committed pins are the selection. It then runs Jedit's full
+suite and Edict package chain and publishes a `constellation-proof` receipt.
+The lock is proven for Jim only at a green run; a lock change that is not green
+is a selection, not a proof.
+
+Every night `try-latest` asks the same question of Jedit main on Echo main and
+Edict main, and keeps the open issue *Jim on Echo and Edict main* current: either
+proven, with the Jedit relock patch attached to the run, or broken, with the
+stage that failed. Moving the constellation forward is then a Jedit pull request
+that applies the relock, followed by a lock change here that `prove` turns
+green.
 
 The `echo/` checkout is also not currently at its selected coordinate — it
 holds active work on `cycle/660-causal-receipt-history`, which was deliberately
@@ -49,17 +59,18 @@ Rust operation handlers with Edict-authored law.
 node continuum/apps/warp/bin/warp.mjs warpspace verify warpspace.lock.json --root "$PWD"
 ```
 
-## Jedit Integration Paths
+## Moving Jedit to Other Echo and Edict Commits
 
-From this directory:
+Jedit's build and TUI need no sibling checkouts. To move Jedit to the Echo and
+Edict commits checked out here, run from `jedit/`, with the Node and Rust
+releases `edict/replace-range/edict.toolchain-lock.json` pins:
 
 ```sh
-export JEDIT_WESLEY_ROOT="$PWD/wesley"
-export ECHO_WARP_WASM_DIR="$PWD/echo/crates/warp-wasm"
+node scripts/deps/echo-edict-relock.mjs --echo-repo ../echo --edict-repo ../edict
 ```
 
-Jedit's default build and TUI do not require sibling checkouts, but full Wesley
-contract generation and the opt-in real Echo WASM witness use these paths.
+It regenerates the host's Echo bindings, the ReplaceRange oracle, the vendored
+lawpack, and every proof lock, then runs the Edict package chain.
 
 ## Working Branches
 

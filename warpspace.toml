@@ -20,32 +20,32 @@ git = "git@github.com:flyingrobots/jedit.git"
 rev = "c70e12d73b4b00bc92412bab67e1761f7dd22f82"
 path = "jedit"
 
-# Echo has no package pin in jedit. Pinned to the Echo commit that hello-echo
-# proves Edict against, so this workspace and hello-echo/producers.lock.json
-# describe the same Edict/Echo pair. This is also origin/main.
+# The Echo commit Jedit's native host and Edict package chain are pinned to.
+# The prove workflow fails unless Jedit at the selected rev is pinned here.
 [repos.echo]
 git = "git@github.com:flyingrobots/echo.git"
-rev = "c354d531679861fb7bbd52ab7b7703807909ab86"
+rev = "0faaf58a15a4b03036cf36b465d79af76c952193"
 path = "echo"
 
-# Edict is the source of the operation law that is intended to replace jedit's
-# transitional Rust handlers. Pinned to the Edict commit hello-echo proves
-# against, matching hello-echo/producers.lock.json. This is also origin/main.
+# Edict is the source of the operation law that replaces jedit's transitional
+# Rust handlers. The Edict commit Jedit's ReplaceRange package chain is pinned
+# to; the prove workflow fails unless Jedit at the selected rev is pinned here.
 [repos.edict]
 git = "git@github.com:flyingrobots/edict.git"
-rev = "df80f92ad6242c6da31a64224666fd37aa43b0d0"
+rev = "2ddc0692ae894c786e8f37b497719191ad7d4d69"
 path = "edict"
 
-# Jedit's structural-history generator installs wesley-cli 0.0.4.
+# Jedit does not use Wesley directly; Echo's echo-wesley-gen generates Jedit's
+# contract bindings.
 [repos.wesley]
 git = "git@github.com:flyingrobots/wesley.git"
 rev = "9563173aefac30f5d4ef5f76db1d5be2566d244b"
 path = "wesley"
 
-# Jedit depends on @flyingrobots/bijou packages at 7.0.0.
+# Jedit depends on @flyingrobots/bijou packages at 7.2.0; this is that release tag.
 [repos.bijou]
 git = "git@github.com:flyingrobots/bijou.git"
-rev = "120a3e3453c249397be2917f6a887932bd12f9fe"
+rev = "123f4a6150963932118cbf763a8a6ec03487e227"
 path = "bijou"
 
 # Jedit depends on @flyingrobots/graft 0.11.1; this is that release tag.
@@ -69,27 +69,12 @@ git = "git@github.com:flyingrobots/continuum.git"
 rev = "a0023fed73f3e42715c1c4ba34e122b719e59ed6"
 path = "continuum"
 
-[crates]
-wesley-cli = "0.0.4"
-
 [packages]
-"@flyingrobots/bijou" = "7.0.0"
+"@flyingrobots/bijou" = "7.2.0"
 "@flyingrobots/graft" = "0.11.1"
 
-[contracts.jedit-structural-history]
+[contracts.jedit-echo-text]
 repo = "jedit"
-schema = "contracts/jedit/structural-history.graphql"
-generator_repo = "wesley"
-generator = "wesley-cli 0.0.4"
-
-[contracts.jedit-text-buffer-optic]
-repo = "jedit"
-schema = "contracts/jedit/text-buffer-optic.graphql"
-generator_repo = "wesley"
-generator = "wesley-cli"
-
-[contracts.jedit-rope]
-repo = "jedit"
-schema = "contracts/jedit/rope.graphql"
-generator_repo = "wesley"
-generator = "wesley-cli"
+schema = "contracts/jedit/echo-text.graphql"
+generator_repo = "echo"
+generator = "echo-wesley-gen --contract-host"
