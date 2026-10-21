@@ -1,0 +1,269 @@
+name: prove
+
+# The lock selects coordinates; this workflow proves them. `prove-lock` runs
+# Jedit's full suite and Edict package chain at exactly the Jedit, Echo, and
+# Edict commits warpspace.lock.json selects, fails unless Jedit's committed
+# pins already equal that selection, and requires the Bijou packages Jedit
+# installs from npm to carry the versions of the selected Bijou commit. `try-latest` asks nightly whether Jedit
+# main still works on Echo main and Edict main, and keeps one drift issue
+# current with the answer.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prove-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  prove-lock:
+    name: prove selected constellation
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          path: warpspace
+
+      - name: Read selected coordinates
+        id: lock
+        working-directory: warpspace
+        run: |
+          for repo in jedit echo edict bijou; do
+            rev="$(jq -er --arg name "$repo" '.repos[] | select(.name == $name) | .resolved' warpspace.lock.json)"
+            echo "$repo=$rev" >> "$GITHUB_OUTPUT"
+          done
+
+      - uses: actions/checkout@v6.0.2
+        with:
+          repository: flyingrobots/jedit
+          ref: ${{ steps.lock.outputs.jedit }}
+          path: jedit
+
+      - uses: actions/checkout@v6.0.2
+        with:
+          repository: flyingrobots/echo
+          ref: ${{ steps.lock.outputs.echo }}
+          path: echo
+
+      - uses: actions/checkout@v6.0.2
+        with:
+          repository: flyingrobots/edict
+          ref: ${{ steps.lock.outputs.edict }}
+          path: edict
+
+      - uses: actions/checkout@v6.0.2
+        with:
+          repository: flyingrobots/bijou
+          ref: ${{ steps.lock.outputs.bijou }}
+          path: bijou
+
+      - name: Read pinned toolchain
+        id: toolchain
+        run: |
+          lock=jedit/edict/replace-range/edict.toolchain-lock.json
+          echo "node=$(jq -er .validation.nodeVersion "$lock")" >> "$GITHUB_OUTPUT"
+          echo "rust=$(jq -er .rust.toolchain "$lock")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v6.4.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node }}
+          cache: npm
+          cache-dependency-path: jedit/package-lock.json
+
+      - name: Install pinned Rust
+        run: rustup toolchain install '${{ steps.toolchain.outputs.rust }}' --profile minimal
+
+      - name: Install Jedit dependencies
+        working-directory: jedit
+        run: npm ci
+
+      - name: Regenerate Jedit for the selected Echo and Edict
+        working-directory: jedit
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/relock-target
+        run: node scripts/deps/echo-edict-relock.mjs --echo-repo ../echo --edict-repo ../edict
+
+      - name: Require Jedit's committed pins to equal the selection
+        working-directory: jedit
+        run: |
+          if ! git diff --quiet; then
+            echo "Jedit ${{ steps.lock.outputs.jedit }} is not pinned to the selected Echo and Edict:" >&2
+            git diff --stat >&2
+            exit 1
+          fi
+
+      # Jedit installs Bijou from npm, so the selected Bijou commit is proven by
+      # requiring every Bijou package Jedit installs at top level to carry the
+      # version that package has at that commit.
+      - name: Require Jedit's installed Bijou to equal the selection
+        run: |
+          matched=0
+          for manifest in bijou/packages/*/package.json; do
+            name="$(jq -er .name "$manifest")"
+            selected="$(jq -er .version "$manifest")"
+            installed="$(jq -r --arg key "node_modules/$name" '.packages[$key].version // empty' jedit/package-lock.json)"
+            [[ -z "$installed" ]] && continue
+            if [[ "$installed" != "$selected" ]]; then
+              echo "Jedit installs $name $installed; the selected Bijou commit has $selected." >&2
+              exit 1
+            fi
+            matched=$((matched + 1))
+          done
+          if (( matched == 0 )); then
+            echo "Jedit installs no package from the selected Bijou commit." >&2
+            exit 1
+          fi
+          echo "Jedit installs $matched Bijou packages at the selected versions."
+
+      - name: Run Jedit's full suite
+        working-directory: jedit
+        run: npm run check
+
+      - name: Write receipt
+        if: success()
+        run: |
+          jq -n \
+            --arg jedit '${{ steps.lock.outputs.jedit }}' \
+            --arg echo '${{ steps.lock.outputs.echo }}' \
+            --arg edict '${{ steps.lock.outputs.edict }}' \
+            --arg bijou '${{ steps.lock.outputs.bijou }}' \
+            --arg node '${{ steps.toolchain.outputs.node }}' \
+            --arg rust '${{ steps.toolchain.outputs.rust }}' \
+            --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --arg warpspace "$GITHUB_SHA" \
+            '{schema: "jim.constellation-proof/v1", warpspace: $warpspace,
+              coordinates: {jedit: $jedit, echo: $echo, edict: $edict, bijou: $bijou},
+              toolchain: {node: $node, rust: $rust},
+              proved: ["jedit pins equal selection", "jedit npm bijou versions equal selection", "npm run check", "edict package chain"],
+              run: $run}' > proof.json
+          {
+            echo '### Constellation proven'
+            echo '```json'
+            cat proof.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: constellation-proof
+          path: proof.json
+
+  try-latest:
+    name: try Echo and Edict main
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      issues: write
+
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          path: warpspace
+
+      - uses: actions/checkout@v6.0.2
+        with:
+          repository: flyingrobots/jedit
+          path: jedit
+
+      - uses: actions/checkout@v6.0.2
+        with:
+          repository: flyingrobots/echo
+          path: echo
+
+      - uses: actions/checkout@v6.0.2
+        with:
+          repository: flyingrobots/edict
+          path: edict
+
+      - name: Read coordinates and pinned toolchain
+        id: coords
+        run: |
+          lock=jedit/edict/replace-range/edict.toolchain-lock.json
+          {
+            echo "jedit=$(git -C jedit rev-parse HEAD)"
+            echo "echo=$(git -C echo rev-parse HEAD)"
+            echo "edict=$(git -C edict rev-parse HEAD)"
+            echo "node=$(jq -er .validation.nodeVersion "$lock")"
+            echo "rust=$(jq -er .rust.toolchain "$lock")"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v6.4.0
+        with:
+          node-version: ${{ steps.coords.outputs.node }}
+          cache: npm
+          cache-dependency-path: jedit/package-lock.json
+
+      - name: Install pinned Rust
+        run: rustup toolchain install '${{ steps.coords.outputs.rust }}' --profile minimal
+
+      - name: Install Jedit dependencies
+        working-directory: jedit
+        run: npm ci
+
+      - name: Regenerate Jedit for Echo and Edict main
+        id: relock
+        working-directory: jedit
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/relock-target
+        run: node scripts/deps/echo-edict-relock.mjs --echo-repo ../echo --edict-repo ../edict
+
+      - name: Run Jedit's full suite
+        id: check
+        working-directory: jedit
+        run: npm run check
+
+      - name: Keep the patch
+        if: success()
+        working-directory: jedit
+        run: git diff --binary > ../jedit-echo-edict-main.patch
+
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: jedit-echo-edict-main-patch
+          path: jedit-echo-edict-main.patch
+
+      - name: Report to the drift issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELOCK: ${{ steps.relock.outcome }}
+          CHECK: ${{ steps.check.outcome }}
+        working-directory: warpspace
+        run: |
+          title='Jim on Echo and Edict main'
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          coords="Jedit \`${{ steps.coords.outputs.jedit }}\`, Echo \`${{ steps.coords.outputs.echo }}\`, Edict \`${{ steps.coords.outputs.edict }}\`"
+          if [[ "$RELOCK" == success && "$CHECK" == success ]]; then
+            if git -C ../jedit diff --quiet; then
+              verdict="Proven, and Jedit main is already pinned to these commits."
+            else
+              verdict="Proven. Jedit main needs the relock patch from this run before the lock can select these commits."
+            fi
+          elif [[ "$RELOCK" != success ]]; then
+            verdict="Broken: Jedit could not be regenerated for these commits (relock ${RELOCK})."
+          else
+            verdict="Broken: Jedit's suite fails on these commits (check ${CHECK})."
+          fi
+          body="$(printf '%s\n\n%s\n\nRun: %s\n' "$verdict" "$coords" "$run")"
+          number="$(gh issue list --state open --search "in:title \"$title\"" --json number,title \
+            | jq -r --arg title "$title" '[.[] | select(.title == $title)][0].number // empty')"
+          if [[ -n "$number" ]]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
