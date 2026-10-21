@@ -2,8 +2,9 @@ name: prove
 
 # The lock selects coordinates; this workflow proves them. `prove-lock` runs
 # Jedit's full suite and Edict package chain at exactly the Jedit, Echo, and
-# Edict commits warpspace.lock.json selects, and fails unless Jedit's committed
-# pins already equal that selection. `try-latest` asks nightly whether Jedit
+# Edict commits warpspace.lock.json selects, fails unless Jedit's committed
+# pins already equal that selection, and requires the Bijou packages Jedit
+# installs from npm to carry the versions of the selected Bijou commit. `try-latest` asks nightly whether Jedit
 # main still works on Echo main and Edict main, and keeps one drift issue
 # current with the answer.
 
@@ -38,7 +39,7 @@ jobs:
         id: lock
         working-directory: warpspace
         run: |
-          for repo in jedit echo edict; do
+          for repo in jedit echo edict bijou; do
             rev="$(jq -er --arg name "$repo" '.repos[] | select(.name == $name) | .resolved' warpspace.lock.json)"
             echo "$repo=$rev" >> "$GITHUB_OUTPUT"
           done
@@ -60,6 +61,12 @@ jobs:
           repository: flyingrobots/edict
           ref: ${{ steps.lock.outputs.edict }}
           path: edict
+
+      - uses: actions/checkout@v6.0.2
+        with:
+          repository: flyingrobots/bijou
+          ref: ${{ steps.lock.outputs.bijou }}
+          path: bijou
 
       - name: Read pinned toolchain
         id: toolchain
@@ -96,6 +103,29 @@ jobs:
             exit 1
           fi
 
+      # Jedit installs Bijou from npm, so the selected Bijou commit is proven by
+      # requiring every Bijou package Jedit installs at top level to carry the
+      # version that package has at that commit.
+      - name: Require Jedit's installed Bijou to equal the selection
+        run: |
+          matched=0
+          for manifest in bijou/packages/*/package.json; do
+            name="$(jq -er .name "$manifest")"
+            selected="$(jq -er .version "$manifest")"
+            installed="$(jq -r --arg key "node_modules/$name" '.packages[$key].version // empty' jedit/package-lock.json)"
+            [[ -z "$installed" ]] && continue
+            if [[ "$installed" != "$selected" ]]; then
+              echo "Jedit installs $name $installed; the selected Bijou commit has $selected." >&2
+              exit 1
+            fi
+            matched=$((matched + 1))
+          done
+          if (( matched == 0 )); then
+            echo "Jedit installs no package from the selected Bijou commit." >&2
+            exit 1
+          fi
+          echo "Jedit installs $matched Bijou packages at the selected versions."
+
       - name: Run Jedit's full suite
         working-directory: jedit
         run: npm run check
@@ -107,14 +137,15 @@ jobs:
             --arg jedit '${{ steps.lock.outputs.jedit }}' \
             --arg echo '${{ steps.lock.outputs.echo }}' \
             --arg edict '${{ steps.lock.outputs.edict }}' \
+            --arg bijou '${{ steps.lock.outputs.bijou }}' \
             --arg node '${{ steps.toolchain.outputs.node }}' \
             --arg rust '${{ steps.toolchain.outputs.rust }}' \
             --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             --arg warpspace "$GITHUB_SHA" \
             '{schema: "jim.constellation-proof/v1", warpspace: $warpspace,
-              coordinates: {jedit: $jedit, echo: $echo, edict: $edict},
+              coordinates: {jedit: $jedit, echo: $echo, edict: $edict, bijou: $bijou},
               toolchain: {node: $node, rust: $rust},
-              proved: ["jedit pins equal selection", "npm run check", "edict package chain"],
+              proved: ["jedit pins equal selection", "jedit npm bijou versions equal selection", "npm run check", "edict package chain"],
               run: $run}' > proof.json
           {
             echo '### Constellation proven'
