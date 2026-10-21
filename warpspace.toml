@@ -13,11 +13,11 @@ ref = "mcr.microsoft.com/devcontainers/base:ubuntu"
 [runtime.default.env]
 JIM_WARPSPACE_ROOT = "/warpspaces/jim"
 
-# Jedit is the anchor checkout already present under this root. Pinned to
-# origin/main.
+# Jedit is the anchor checkout already present under this root. Pinned to the
+# main commit whose Echo and Edict pins this lock selects.
 [repos.jedit]
 git = "git@github.com:flyingrobots/jedit.git"
-rev = "c70e12d73b4b00bc92412bab67e1761f7dd22f82"
+rev = "0409f96514ebe747ce36a9642b23708a60b71796"
 path = "jedit"
 
 # The Echo commit Jedit's native host and Edict package chain are pinned to.
