@@ -81,6 +81,10 @@ jobs:
           cache: npm
           cache-dependency-path: jedit/package-lock.json
 
+      # Run here so pull requests exercise the reporter without editing an issue.
+      - name: Test drift reporting
+        run: node --test warpspace/tests/report-drift.test.mjs
+
       - name: Install pinned Rust
         run: rustup toolchain install '${{ steps.toolchain.outputs.rust }}' --profile minimal
 
@@ -243,27 +247,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELOCK: ${{ steps.relock.outcome }}
           CHECK: ${{ steps.check.outcome }}
+          JEDIT_COMMIT: ${{ steps.coords.outputs.jedit }}
+          ECHO_COMMIT: ${{ steps.coords.outputs.echo }}
+          EDICT_COMMIT: ${{ steps.coords.outputs.edict }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         working-directory: warpspace
-        run: |
-          title='Jim on Echo and Edict main'
-          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          coords="Jedit \`${{ steps.coords.outputs.jedit }}\`, Echo \`${{ steps.coords.outputs.echo }}\`, Edict \`${{ steps.coords.outputs.edict }}\`"
-          if [[ "$RELOCK" == success && "$CHECK" == success ]]; then
-            if git -C ../jedit diff --quiet; then
-              verdict="Proven, and Jedit main is already pinned to these commits."
-            else
-              verdict="Proven. Jedit main needs the relock patch from this run before the lock can select these commits."
-            fi
-          elif [[ "$RELOCK" != success ]]; then
-            verdict="Broken: Jedit could not be regenerated for these commits (relock ${RELOCK})."
-          else
-            verdict="Broken: Jedit's suite fails on these commits (check ${CHECK})."
-          fi
-          body="$(printf '%s\n\n%s\n\nRun: %s\n' "$verdict" "$coords" "$run")"
-          number="$(gh issue list --state open --search "in:title \"$title\"" --json number,title \
-            | jq -r --arg title "$title" '[.[] | select(.title == $title)][0].number // empty')"
-          if [[ -n "$number" ]]; then
-            gh issue comment "$number" --body "$body"
-          else
-            gh issue create --title "$title" --body "$body"
-          fi
+        run: bash scripts/report-drift.sh "$RELOCK" "$CHECK" "$JEDIT_COMMIT" "$ECHO_COMMIT" "$EDICT_COMMIT" "$RUN_URL"
