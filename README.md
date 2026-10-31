@@ -77,3 +77,7 @@ This is intentionally a source constellation first, not a devcontainer. The
 current pain is checkout identity and cross-repo pinning, which the warpspace
 solves directly. A devcontainer can sit on top later to pin Node, Rust/Cargo,
 WASM tooling, and any OS packages once those become the source of drift.
+
+The nightly drift issue body always describes the latest run, including failed
+relocks and suite failures. Its comments may retain older results. The reporting
+command is covered by `node --test tests/report-drift.test.mjs`.
