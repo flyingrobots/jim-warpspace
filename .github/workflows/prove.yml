@@ -81,6 +81,7 @@ jobs:
           cache: npm
           cache-dependency-path: jedit/package-lock.json
 
+      # Run here so pull requests exercise the reporter without editing an issue.
       - name: Test drift reporting
         run: node --test warpspace/tests/report-drift.test.mjs
 

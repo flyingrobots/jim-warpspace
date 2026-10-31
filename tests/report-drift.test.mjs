@@ -51,3 +51,19 @@ test('a failing suite is distinguished from relock failure and creates a missing
   assert.match(result.calls, /issue create --title Jim on Echo and Edict main --body-file/);
   assert.match(result.body, /^Broken: Jedit's suite fails.*check failure/);
 });
+
+for (const [relock, check] of [
+  ['cancelled', 'skipped'],
+  ['skipped', 'skipped'],
+  ['success', 'cancelled'],
+  ['success', 'skipped'],
+  ['', ''],
+]) {
+  test(`incomplete checks (${relock || 'not-run'}, ${check || 'not-run'}) are inconclusive`, (t) => {
+    const result = report(t, relock, check);
+    assert.match(result.calls, /issue edit 2 --body-file/);
+    assert.match(result.body, /^Inconclusive: compatibility was not established/);
+    assert.match(result.body, new RegExp(`relock ${relock || 'not-run'}, check ${check || 'not-run'}`));
+    assert.doesNotMatch(result.body, /^(Broken|Proven)/);
+  });
+}

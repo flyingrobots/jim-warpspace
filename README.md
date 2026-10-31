@@ -29,7 +29,15 @@ repositories work together.
 
 Echo and Edict are selected at the commits Jedit is pinned to, and the `prove` workflow (`.github/workflows/prove.yml`) proves the selection on every change to this repository. It checks out the selected Jedit, Echo, and Edict commits, regenerates Jedit for that Echo and Edict with `jedit/scripts/deps/echo-edict-relock.mjs`, and fails unless that changes nothing, so Jedit's committed pins are the selection. Jedit installs Bijou from npm, so the workflow also checks out the selected Bijou commit and fails unless every Bijou package Jedit installs carries the version that package has at that commit. It then runs Jedit's full suite and Edict package chain and publishes a `constellation-proof` receipt naming all four commits. The lock is proven for Jim only at a green run; a lock change that is not green is a selection, not a proof.
 
-Every night `try-latest` asks the same question of Jedit main on Echo main and Edict main, and keeps the open issue *Jim on Echo and Edict main* current: either proven, with the Jedit relock patch attached to the run, or broken, with the stage that failed. Each run resolves those branches once and reports the full commits it tested; a green run proves that tuple, not whatever the branches point to later. It never changes the lock. Moving the constellation forward is a Jedit pull request that applies the relock, followed by a lock change here that `prove` turns green.
+Every night `try-latest` asks the same question of Jedit main on Echo main and Edict main, and reports to the open issue *Jim on Echo and Edict main*: proven with the Jedit relock patch attached to the run, broken with the failing stage, or inconclusive when the checks did not finish. Each run resolves those branches once and reports the available full commits; a green run proves that tuple, not whatever the branches point to later. It never changes the lock. Moving the constellation forward is a Jedit pull request that applies the relock, followed by a lock change here that `prove` turns green.
+
+When reporting succeeds, `scripts/report-drift.sh` replaces the issue body with
+that run's verdict, available coordinates and run link. Concurrent runs may
+finish out of start order; this is reporting completion order, not a monotonic
+run-start guarantee. Cancelled or skipped checks are inconclusive. Manual body
+edits are replaced, while older comments remain. Command tests use stubbed `gh`
+and `git`; they do not establish live GitHub API conformance. Run them with
+`node --test tests/report-drift.test.mjs`.
 
 The `echo/` checkout is also not currently at its selected coordinate — it
 holds active work on `cycle/660-causal-receipt-history`, which was deliberately
@@ -77,7 +85,3 @@ This is intentionally a source constellation first, not a devcontainer. The
 current pain is checkout identity and cross-repo pinning, which the warpspace
 solves directly. A devcontainer can sit on top later to pin Node, Rust/Cargo,
 WASM tooling, and any OS packages once those become the source of drift.
-
-The nightly drift issue body always describes the latest run, including failed
-relocks and suite failures. Its comments may retain older results. The reporting
-command is covered by `node --test tests/report-drift.test.mjs`.

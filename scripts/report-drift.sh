@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
+# Usage: report-drift.sh RELOCK CHECK JEDIT ECHO EDICT RUN_URL
+# Run from the warpspace checkout; RELOCK and CHECK are CI step outcomes.
 set -euo pipefail
 
-relock=$1
-check=$2
+relock=${1:-not-run}
+check=${2:-not-run}
 jedit=$3
 echo_commit=$4
 edict=$5
@@ -15,10 +17,12 @@ if [[ "$relock" == success && "$check" == success ]]; then
   else
     verdict='Proven. Jedit main needs the relock patch from this run before the lock can select these commits.'
   fi
-elif [[ "$relock" != success ]]; then
+elif [[ "$relock" == failure ]]; then
   verdict="Broken: Jedit could not be regenerated for these commits (relock ${relock})."
-else
+elif [[ "$relock" == success && "$check" == failure ]]; then
   verdict="Broken: Jedit's suite fails on these commits (check ${check})."
+else
+  verdict="Inconclusive: compatibility was not established (relock ${relock}, check ${check})."
 fi
 
 body_file=$(mktemp "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/jim-drift.XXXXXX")
