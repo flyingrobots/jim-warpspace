@@ -18,7 +18,7 @@ JIM_WARPSPACE_ROOT = "/warpspaces/jim"
 # Jim's bounded read runs through its product host and Echo's tick_once.
 [repos.jedit]
 git = "git@github.com:flyingrobots/jedit.git"
-rev = "4990ee03618f3f474afcb537a04d0efdf68ffc27"
+rev = "88f5f6fcdddb9078180957a7b9e692568834daa8"
 path = "jedit"
 
 # The Echo commit Jedit's native host and Edict package chain are pinned to.
