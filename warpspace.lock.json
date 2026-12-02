@@ -1,10 +1,10 @@
 {
   "kind": "warpspace.constellation-lock.v1",
   "version": 1,
-  "lockedAt": "2026-10-21T00:07:03.866Z",
+  "lockedAt": "2026-12-02T04:43:09.000Z",
   "manifest": {
     "path": "warpspace.toml",
-    "sha256": "cc1512cc5a091d4e19edb4682214403e345d84df31109d26721beb9628576ea0"
+    "sha256": "a1142da6b5a03c0b8d9f8c83f67de957141bd3192cfec02c93193dba84d6a391"
   },
   "warpspace": {
     "name": "jim",
@@ -14,24 +14,24 @@
     {
       "name": "jedit",
       "git": "git@github.com:flyingrobots/jedit.git",
-      "rev": "0409f96514ebe747ce36a9642b23708a60b71796",
-      "resolved": "0409f96514ebe747ce36a9642b23708a60b71796",
+      "rev": "a62d278eee8ccf615cceadbf70011ccba7f3e75d",
+      "resolved": "a62d278eee8ccf615cceadbf70011ccba7f3e75d",
       "path": "jedit",
       "resolution": "literal-sha"
     },
     {
       "name": "echo",
       "git": "git@github.com:flyingrobots/echo.git",
-      "rev": "0faaf58a15a4b03036cf36b465d79af76c952193",
-      "resolved": "0faaf58a15a4b03036cf36b465d79af76c952193",
+      "rev": "1aac89b8f831047137cfc10c0c2dbba7ec8a0b18",
+      "resolved": "1aac89b8f831047137cfc10c0c2dbba7ec8a0b18",
       "path": "echo",
       "resolution": "literal-sha"
     },
     {
       "name": "edict",
       "git": "git@github.com:flyingrobots/edict.git",
-      "rev": "2ddc0692ae894c786e8f37b497719191ad7d4d69",
-      "resolved": "2ddc0692ae894c786e8f37b497719191ad7d4d69",
+      "rev": "fe87531df8dfc21d6301cb364401cc6189ea8c31",
+      "resolved": "fe87531df8dfc21d6301cb364401cc6189ea8c31",
       "path": "edict",
       "resolution": "literal-sha"
     },

@@ -14,25 +14,27 @@ ref = "mcr.microsoft.com/devcontainers/base:ubuntu"
 JIM_WARPSPACE_ROOT = "/warpspaces/jim"
 
 # Jedit is the anchor checkout already present under this root. Pinned to the
-# main commit whose Echo and Edict pins this lock selects.
+# commit whose Echo and Ambyte compiler pins this lock selects and at which
+# Jim's bounded read runs through its product host and Echo's tick_once.
 [repos.jedit]
 git = "git@github.com:flyingrobots/jedit.git"
-rev = "0409f96514ebe747ce36a9642b23708a60b71796"
+rev = "a62d278eee8ccf615cceadbf70011ccba7f3e75d"
 path = "jedit"
 
 # The Echo commit Jedit's native host and Edict package chain are pinned to.
 # The prove workflow fails unless Jedit at the selected rev is pinned here.
 [repos.echo]
 git = "git@github.com:flyingrobots/echo.git"
-rev = "0faaf58a15a4b03036cf36b465d79af76c952193"
+rev = "1aac89b8f831047137cfc10c0c2dbba7ec8a0b18"
 path = "echo"
 
-# Edict is the source of the operation law that replaces jedit's transitional
-# Rust handlers. The Edict commit Jedit's ReplaceRange package chain is pinned
-# to; the prove workflow fails unless Jedit at the selected rev is pinned here.
+# The Ambyte compiler (recorded under its earlier repository name, `edict`) is
+# the source of the operation law that replaces jedit's transitional Rust
+# handlers. The compiler commit Jedit's package chains are pinned to; the
+# prove workflow fails unless Jedit at the selected rev is pinned here.
 [repos.edict]
 git = "git@github.com:flyingrobots/edict.git"
-rev = "2ddc0692ae894c786e8f37b497719191ad7d4d69"
+rev = "fe87531df8dfc21d6301cb364401cc6189ea8c31"
 path = "edict"
 
 # Jedit does not use Wesley directly; Echo's echo-wesley-gen generates Jedit's
