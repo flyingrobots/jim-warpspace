@@ -82,8 +82,8 @@ jobs:
           cache-dependency-path: jedit/package-lock.json
 
       # Run here so pull requests exercise the reporter without editing an issue.
-      - name: Test drift reporting
-        run: node --test warpspace/tests/report-drift.test.mjs
+      - name: Test drift reporting and the selection
+        run: node --test warpspace/tests/*.test.mjs
 
       - name: Install pinned Rust
         run: rustup toolchain install '${{ steps.toolchain.outputs.rust }}' --profile minimal
@@ -134,10 +134,29 @@ jobs:
         working-directory: jedit
         run: npm run check
 
+      # Jim's bounded read, through Jim's product host and Echo's public
+      # tick_once, at the selected Jedit, Echo and compiler commits: the chain
+      # builds the package from Jim's source, checks it equals Echo's retained
+      # package, then drives every W9 case through the host's JSON-lines
+      # protocol and asserts each against the specification's vectors.
+      - name: Run Jim's bounded read through Echo's tick
+        working-directory: jedit
+        env:
+          EDICT_REPO: ${{ github.workspace }}/edict
+          ECHO_REPO: ${{ github.workspace }}/echo
+          CARGO_TARGET_DIR: ${{ github.workspace }}/runtime-target
+        run: |
+          set -o pipefail
+          node --test edict/bounded-read/tests/package-chain.spec.mjs
+          # The chain's own output names each case, posture, observation digest and charge.
+          node edict/bounded-read/tests/package-chain.mjs | tee ../bounded-read.log
+
       - name: Write receipt
         if: success()
         run: |
+          read_lines="$(grep -o 'JEDIT_BOUNDED_READ_HOST_OK .*' bounded-read.log | jq -R . | jq -s .)"
           jq -n \
+            --argjson read "$read_lines" \
             --arg jedit '${{ steps.lock.outputs.jedit }}' \
             --arg echo '${{ steps.lock.outputs.echo }}' \
             --arg edict '${{ steps.lock.outputs.edict }}' \
@@ -149,7 +168,8 @@ jobs:
             '{schema: "jim.constellation-proof/v1", warpspace: $warpspace,
               coordinates: {jedit: $jedit, echo: $echo, edict: $edict, bijou: $bijou},
               toolchain: {node: $node, rust: $rust},
-              proved: ["jedit pins equal selection", "jedit npm bijou versions equal selection", "npm run check", "edict package chain"],
+              proved: ["jedit pins equal selection", "jedit npm bijou versions equal selection", "npm run check", "edict package chain", "jedit bounded read through echo tick_once"],
+              boundedRead: $read,
               run: $run}' > proof.json
           {
             echo '### Constellation proven'
