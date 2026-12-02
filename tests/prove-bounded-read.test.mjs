@@ -36,6 +36,18 @@ test('prove runs Jim\'s bounded read through Echo\'s tick and names it in the re
   assert.match(workflow, /boundedRead: \$read/u);
 });
 
+// The low-U negative is a mutation run, not conformance: Jim applies Echo's
+// patch to a scratch copy of the selected Echo, then the receipt names the
+// violation and the calibration's RED line.
+test('prove runs Jim\'s low-U mutation through the host, calibrates it, and names both in the receipt', () => {
+  assert.match(workflow, /edict\/bounded-read\/low-u\/mutation\.sh \| tee \.\.\/low-u\.log/u);
+  assert.match(workflow, /edict\/bounded-read\/low-u\/calibration\.sh \| tee \.\.\/low-u-calibration\.log/u);
+  assert.match(workflow, /JEDIT_W9_LOW_U_MUTATION_OK/u);
+  assert.match(workflow, /W9-LOW-U-RED/u);
+  assert.match(workflow, /"jedit w9 low-u mutation through the host \(echo#1085 option 3\)"/u);
+  assert.match(workflow, /lowUMutation: \{observed: \$lowU, calibrationRed: \$lowURed\}/u);
+});
+
 test('prove runs this repository\'s tests', () => {
   assert.match(workflow, /node --test warpspace\/tests\/\*\.test\.mjs/u);
 });

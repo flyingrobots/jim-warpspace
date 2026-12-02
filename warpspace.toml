@@ -14,11 +14,12 @@ ref = "mcr.microsoft.com/devcontainers/base:ubuntu"
 JIM_WARPSPACE_ROOT = "/warpspaces/jim"
 
 # Jedit is the anchor checkout already present under this root. Pinned to the
-# main commit whose Echo and Ambyte compiler pins this lock selects and at
-# which Jim's bounded read runs through its product host and Echo's tick_once.
+# commit whose Echo and Ambyte compiler pins this lock selects and at which
+# Jim's bounded read, and its W9 low-U mutation run, go through its product
+# host and Echo's tick_once.
 [repos.jedit]
 git = "git@github.com:flyingrobots/jedit.git"
-rev = "4b6b2e15a912a1c7b4fb56c9c217a59fd07393af"
+rev = "2b50dd855476eaee1d19cdb5629ca56785922e97"
 path = "jedit"
 
 # The Echo commit Jedit's native host and Edict package chain are pinned to.
