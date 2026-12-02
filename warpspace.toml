@@ -19,7 +19,7 @@ JIM_WARPSPACE_ROOT = "/warpspaces/jim"
 # host and Echo's tick_once.
 [repos.jedit]
 git = "git@github.com:flyingrobots/jedit.git"
-rev = "0270ff1bbf4f0f145236f3e841cea5f813a1186e"
+rev = "8d59623ca32b53a945d22e041efb59612d3f73a6"
 path = "jedit"
 
 # The Echo commit Jedit's native host and Edict package chain are pinned to.
