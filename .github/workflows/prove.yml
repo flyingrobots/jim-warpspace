@@ -151,12 +151,33 @@ jobs:
           # The chain's own output names each case, posture, observation digest and charge.
           node edict/bounded-read/tests/package-chain.mjs | tee ../bounded-read.log
 
+      # MUTATION RUN, not conformance (flyingrobots/echo#1085, option 3): the W9
+      # low-U violation through Jim's product host. It applies Echo's patch,
+      # vendored in Jedit and checked against Echo's at the selected commit,
+      # to a scratch copy of the selected Echo, never to this build, and
+      # requires ChargeExceedsBound { charge: M + 8, bound: M + 7 }, equal to the
+      # oracle's. Its calibration, with a patch that leaves the price intact,
+      # must fail.
+      - name: Run Jim's W9 low-U mutation through the host
+        working-directory: jedit
+        env:
+          EDICT_REPO: ${{ github.workspace }}/edict
+          ECHO_REPO: ${{ github.workspace }}/echo
+        run: |
+          set -o pipefail
+          edict/bounded-read/low-u/mutation.sh | tee ../low-u.log
+          edict/bounded-read/low-u/calibration.sh | tee ../low-u-calibration.log
+
       - name: Write receipt
         if: success()
         run: |
           read_lines="$(grep -o 'JEDIT_BOUNDED_READ_HOST_OK .*' bounded-read.log | jq -R . | jq -s .)"
+          low_u="$(grep -o 'JEDIT_W9_LOW_U_MUTATION_OK .*' low-u.log)"
+          low_u_red="$(grep -o 'W9-LOW-U-RED .*' low-u-calibration.log)"
           jq -n \
             --argjson read "$read_lines" \
+            --arg lowU "$low_u" \
+            --arg lowURed "$low_u_red" \
             --arg jedit '${{ steps.lock.outputs.jedit }}' \
             --arg echo '${{ steps.lock.outputs.echo }}' \
             --arg edict '${{ steps.lock.outputs.edict }}' \
@@ -168,8 +189,9 @@ jobs:
             '{schema: "jim.constellation-proof/v1", warpspace: $warpspace,
               coordinates: {jedit: $jedit, echo: $echo, edict: $edict, bijou: $bijou},
               toolchain: {node: $node, rust: $rust},
-              proved: ["jedit pins equal selection", "jedit npm bijou versions equal selection", "npm run check", "edict package chain", "jedit bounded read through echo tick_once"],
+              proved: ["jedit pins equal selection", "jedit npm bijou versions equal selection", "npm run check", "edict package chain", "jedit bounded read through echo tick_once", "jedit w9 low-u mutation through the host (echo#1085 option 3)"],
               boundedRead: $read,
+              lowUMutation: {observed: $lowU, calibrationRed: $lowURed},
               run: $run}' > proof.json
           {
             echo '### Constellation proven'
