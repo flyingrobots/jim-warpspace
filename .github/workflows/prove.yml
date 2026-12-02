@@ -158,6 +158,14 @@ jobs:
       # requires ChargeExceedsBound { charge: M + 8, bound: M + 7 }, equal to the
       # oracle's. Its calibration, with a patch that leaves the price intact,
       # must fail.
+      # The mutation builds a second, mutated Echo in a scratch target. The
+      # earlier steps' build outputs are no longer needed, and keeping them
+      # exhausts the runner's disk.
+      - name: Free the earlier build outputs before the mutation run
+        run: |
+          rm -rf "${{ github.workspace }}/relock-target" "${{ github.workspace }}/runtime-target"
+          df -h "${{ github.workspace }}"
+
       - name: Run Jim's W9 low-U mutation through the host
         working-directory: jedit
         env:
