@@ -4,7 +4,7 @@
   "lockedAt": "2026-12-02T04:43:09.000Z",
   "manifest": {
     "path": "warpspace.toml",
-    "sha256": "86ae8ddc4ad4954d0fab3552565dee057e93626938b010e4951af7a8f1a63d2a"
+    "sha256": "4599b2a19471d87834a828423de0a44b336dca325ba3fb177ae87ced266ed52f"
   },
   "warpspace": {
     "name": "jim",
@@ -14,8 +14,8 @@
     {
       "name": "jedit",
       "git": "git@github.com:flyingrobots/jedit.git",
-      "rev": "88f5f6fcdddb9078180957a7b9e692568834daa8",
-      "resolved": "88f5f6fcdddb9078180957a7b9e692568834daa8",
+      "rev": "4b6b2e15a912a1c7b4fb56c9c217a59fd07393af",
+      "resolved": "4b6b2e15a912a1c7b4fb56c9c217a59fd07393af",
       "path": "jedit",
       "resolution": "literal-sha"
     },
