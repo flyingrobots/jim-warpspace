@@ -157,11 +157,12 @@ jobs:
       # writer is killed after the acceptance record and after the tick
       # record, committing exactly once. Not an authored effect
       # (flyingrobots/echo#1226, flyingrobots/echo#1227).
+      # It reuses the host build `npm run check` left in Jedit's own target
+      # directory, so it adds no second build to the runner's disk.
       - name: Run Jim's atom write through Echo's tick, with recovery
         working-directory: jedit
-        env:
-          CARGO_TARGET_DIR: ${{ github.workspace }}/runtime-target
         run: |
+          df -h .
           set -o pipefail
           npm run echo:atom-write:prove
           wal="$(mktemp -d)"
