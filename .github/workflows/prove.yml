@@ -166,6 +166,11 @@ jobs:
           npm run echo:atom-write:prove
           wal="$(mktemp -d)"
           cargo run --locked --quiet --manifest-path native/jedit-echo-host/Cargo.toml --bin jim-atom-write -- write "$wal" before after | tee ../atom-write.log
+          # The recorded write must have committed, and its receipt must name
+          # the commit at the tip of Echo's history and the worldline's state root.
+          jq -e 'select(.stage == "ticked") | .report
+            | .outcome == "committed" and .receipt.commitId == .tipCommit
+              and .receipt.stateRootAfter == .stateRoot' ../atom-write.log
 
       # MUTATION RUN, not conformance (flyingrobots/echo#1085, option 3): the W9
       # low-U violation through Jim's product host. It applies Echo's patch,
@@ -202,7 +207,8 @@ jobs:
           jq -n \
             --argjson read "$read_lines" \
             --arg lowU "$low_u" \
-            --arg lowURed "$low_u_red"             --argjson atomWrite "$atom_write" \
+            --arg lowURed "$low_u_red" \
+            --argjson atomWrite "$atom_write" \
             --arg jedit '${{ steps.lock.outputs.jedit }}' \
             --arg echo '${{ steps.lock.outputs.echo }}' \
             --arg edict '${{ steps.lock.outputs.edict }}' \

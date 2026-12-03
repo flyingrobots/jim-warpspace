@@ -10,4 +10,5 @@ test('prove runs Jim\'s atom write and its WAL recovery through Echo\'s tick and
   assert.match(workflow, /--bin jim-atom-write -- write "\$wal" before after \| tee \.\.\/atom-write\.log/u);
   assert.match(workflow, /"jedit atom write through echo tick_once with wal recovery"/u);
   assert.match(workflow, /atomWrite: \$atomWrite/u);
+  assert.match(workflow, /\.outcome == "committed" and \.receipt\.commitId == \.tipCommit/u);
 });
