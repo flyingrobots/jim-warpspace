@@ -1,10 +1,10 @@
 {
   "kind": "warpspace.constellation-lock.v1",
   "version": 1,
-  "lockedAt": "2026-12-03T05:44:11.000Z",
+  "lockedAt": "2026-12-03T06:51:39.000Z",
   "manifest": {
     "path": "warpspace.toml",
-    "sha256": "4f6ba57e44eaeddd19e53b7d202f4e19e81450001de7a40711f800956d5a9ed2"
+    "sha256": "65abab4a79731481f8df967c432fa508cc11076676501a4050039e7e243fbefa"
   },
   "warpspace": {
     "name": "jim",
@@ -14,8 +14,8 @@
     {
       "name": "jedit",
       "git": "git@github.com:flyingrobots/jedit.git",
-      "rev": "02b99af359251d68a235f4dd33eb97e03e9adf5b",
-      "resolved": "02b99af359251d68a235f4dd33eb97e03e9adf5b",
+      "rev": "c7feb81d92caea305384e7523627338abb92b197",
+      "resolved": "c7feb81d92caea305384e7523627338abb92b197",
       "path": "jedit",
       "resolution": "literal-sha"
     },
