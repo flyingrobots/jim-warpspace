@@ -20,7 +20,7 @@ JIM_WARPSPACE_ROOT = "/warpspaces/jim"
 # with WAL recovery go through its product host and Echo's tick_once.
 [repos.jedit]
 git = "git@github.com:flyingrobots/jedit.git"
-rev = "055717588a9c2f4b6281f22796b19d4732df810b"
+rev = "f8771a2aa0d26b7c905b1f296eaad074fcded7e3"
 path = "jedit"
 
 # The Echo commit Jedit's native host and Edict package chain are pinned to.
