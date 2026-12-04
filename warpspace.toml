@@ -20,14 +20,14 @@ JIM_WARPSPACE_ROOT = "/warpspaces/jim"
 # with WAL recovery go through its product host and Echo's tick_once.
 [repos.jedit]
 git = "git@github.com:flyingrobots/jedit.git"
-rev = "f8771a2aa0d26b7c905b1f296eaad074fcded7e3"
+rev = "1afa77e0ac47035d0d73dc7928c59d08ab82b834"
 path = "jedit"
 
 # The Echo commit Jedit's native host and Edict package chain are pinned to.
 # The prove workflow fails unless Jedit at the selected rev is pinned here.
 [repos.echo]
 git = "git@github.com:flyingrobots/echo.git"
-rev = "2801f9d9359738251c463e4e4e1c404ad29bf335"
+rev = "0c25cd73b08d7b48c52486bd456e90d2785f1e71"
 path = "echo"
 
 # The Ambyte compiler (recorded under its earlier repository name, `edict`) is
@@ -36,7 +36,7 @@ path = "echo"
 # prove workflow fails unless Jedit at the selected rev is pinned here.
 [repos.edict]
 git = "git@github.com:flyingrobots/edict.git"
-rev = "bdf320bb5fa1aea75157877a31c0a5c43fcf3735"
+rev = "4805882c69b88cd05141b4ba79b987d358b98b50"
 path = "edict"
 
 # Jedit does not use Wesley directly; Echo's echo-wesley-gen generates Jedit's
