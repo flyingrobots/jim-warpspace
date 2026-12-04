@@ -201,12 +201,14 @@ jobs:
       # The rope ReplaceRange's whole-program static bound (edict.core-cost/v2),
       # from the selected compiler, must fit its declared budget, and that
       # budget Echo's authored-effect ceilings (flyingrobots/jedit#465).
+      # It reuses the compiler the bounded read built in relock-target; a second
+      # build in runtime-target ran the runner out of disk.
       - name: Hold the rope ReplaceRange static bound under its budget and Echo's ceilings
         working-directory: jedit
         env:
           EDICT_REPO: ${{ github.workspace }}/edict
           ECHO_REPO: ${{ github.workspace }}/echo
-          CARGO_TARGET_DIR: ${{ github.workspace }}/runtime-target
+          CARGO_TARGET_DIR: ${{ github.workspace }}/relock-target
           RUST_TOOLCHAIN: ${{ steps.toolchain.outputs.rust }}
         run: |
           set -o pipefail
