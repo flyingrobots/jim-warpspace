@@ -20,14 +20,14 @@ JIM_WARPSPACE_ROOT = "/warpspaces/jim"
 # with WAL recovery go through its product host and Echo's tick_once.
 [repos.jedit]
 git = "git@github.com:flyingrobots/jedit.git"
-rev = "3bb3761633bfe84e52b655feb774bcc503c6b69f"
+rev = "cc5426ad3432364b5ad03fb43045ab00ddb46730"
 path = "jedit"
 
 # The Echo commit Jedit's native host and Edict package chain are pinned to.
 # The prove workflow fails unless Jedit at the selected rev is pinned here.
 [repos.echo]
 git = "git@github.com:flyingrobots/echo.git"
-rev = "4e4d0ab6c41e4ba54c71590f2a9f19826752914e"
+rev = "2801f9d9359738251c463e4e4e1c404ad29bf335"
 path = "echo"
 
 # The Ambyte compiler (recorded under its earlier repository name, `edict`) is
