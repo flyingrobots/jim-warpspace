@@ -23,21 +23,20 @@ git = "git@github.com:flyingrobots/jedit.git"
 rev = "5c0214a0aaf33eca9f07d5c229e8f77b0d07f109"
 path = "jedit"
 
-# The Echo commit Jedit's native host and Edict package chain are pinned to.
+# The Echo commit Jedit's native host and Ambyte package chain are pinned to.
 # The prove workflow fails unless Jedit at the selected rev is pinned here.
 [repos.echo]
 git = "git@github.com:flyingrobots/echo.git"
 rev = "6c02bc5e036c6396797427d3a6ca3c406d80ae97"
 path = "echo"
 
-# The Ambyte compiler (recorded under its earlier repository name, `edict`) is
-# the source of the operation law that replaces jedit's transitional Rust
-# handlers. The compiler commit Jedit's package chains are pinned to; the
+# The Ambyte compiler is the source of the operation law that replaces
+# jedit's transitional Rust handlers. The compiler commit Jedit's package chains are pinned to; the
 # prove workflow fails unless Jedit at the selected rev is pinned here.
-[repos.edict]
-git = "git@github.com:flyingrobots/edict.git"
+[repos.amblicit]
+git = "git@github.com:flyingrobots/amblicit.git"
 rev = "1f46a521459f57058fe0083c6b7e59d019e5035d"
-path = "edict"
+path = "amblicit"
 
 # Jedit does not use Wesley directly; Echo's echo-wesley-gen generates Jedit's
 # contract bindings.
