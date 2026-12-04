@@ -15,18 +15,19 @@ JIM_WARPSPACE_ROOT = "/warpspaces/jim"
 
 # Jedit is the anchor checkout already present under this root. Pinned to the
 # commit whose Echo and Ambyte compiler pins this lock selects and at which
-# Jim's bounded read, its W9 low-U mutation run, and its atom write with WAL
-# recovery go through its product host and Echo's tick_once.
+# Jim's bounded read, its W9 low-U mutation run, its atom write with WAL
+# recovery, and its ReplaceRange edits (one leaf and across a leaf boundary)
+# with WAL recovery go through its product host and Echo's tick_once.
 [repos.jedit]
 git = "git@github.com:flyingrobots/jedit.git"
-rev = "c7feb81d92caea305384e7523627338abb92b197"
+rev = "3bb3761633bfe84e52b655feb774bcc503c6b69f"
 path = "jedit"
 
 # The Echo commit Jedit's native host and Edict package chain are pinned to.
 # The prove workflow fails unless Jedit at the selected rev is pinned here.
 [repos.echo]
 git = "git@github.com:flyingrobots/echo.git"
-rev = "1aac89b8f831047137cfc10c0c2dbba7ec8a0b18"
+rev = "4e4d0ab6c41e4ba54c71590f2a9f19826752914e"
 path = "echo"
 
 # The Ambyte compiler (recorded under its earlier repository name, `edict`) is
@@ -35,7 +36,7 @@ path = "echo"
 # prove workflow fails unless Jedit at the selected rev is pinned here.
 [repos.edict]
 git = "git@github.com:flyingrobots/edict.git"
-rev = "fe87531df8dfc21d6301cb364401cc6189ea8c31"
+rev = "bdf320bb5fa1aea75157877a31c0a5c43fcf3735"
 path = "edict"
 
 # Jedit does not use Wesley directly; Echo's echo-wesley-gen generates Jedit's
