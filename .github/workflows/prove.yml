@@ -144,7 +144,9 @@ jobs:
         env:
           EDICT_REPO: ${{ github.workspace }}/edict
           ECHO_REPO: ${{ github.workspace }}/echo
-          CARGO_TARGET_DIR: ${{ github.workspace }}/runtime-target
+          # The relock's target already holds this Echo's crates; a second
+          # target directory for the same pins exhausts the runner's disk.
+          CARGO_TARGET_DIR: ${{ github.workspace }}/relock-target
         run: |
           set -o pipefail
           node --test edict/bounded-read/tests/package-chain.spec.mjs
