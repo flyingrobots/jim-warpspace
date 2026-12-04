@@ -198,6 +198,21 @@ jobs:
             grep -Eq "^test $t \.\.\. .*" ../replace-range.log
           done
 
+      # The rope ReplaceRange's whole-program static bound (edict.core-cost/v2),
+      # from the selected compiler, must fit its declared budget, and that
+      # budget Echo's authored-effect ceilings (flyingrobots/jedit#465).
+      - name: Hold the rope ReplaceRange static bound under its budget and Echo's ceilings
+        working-directory: jedit
+        env:
+          EDICT_REPO: ${{ github.workspace }}/edict
+          ECHO_REPO: ${{ github.workspace }}/echo
+          CARGO_TARGET_DIR: ${{ github.workspace }}/runtime-target
+          RUST_TOOLCHAIN: ${{ steps.toolchain.outputs.rust }}
+        run: |
+          set -o pipefail
+          compiler=$(node --input-type=module -e "import { buildCompiler } from './edict/replace-range/tests/compiler.mjs'; console.log(buildCompiler(process.env.EDICT_REPO, process.env.RUST_TOOLCHAIN));" | tail -n 1)
+          node edict/replace-range/tests/rope-static-bound.mjs "$compiler" | tee ../rope-static-bound.log
+
       # MUTATION RUN, not conformance (flyingrobots/echo#1085, option 3): the W9
       # low-U violation through Jim's product host. It applies Echo's patch,
       # vendored in Jedit and checked against Echo's at the selected commit,
@@ -230,6 +245,7 @@ jobs:
           low_u="$(grep -o 'JEDIT_W9_LOW_U_MUTATION_OK .*' low-u.log)"
           low_u_red="$(grep -o 'W9-LOW-U-RED .*' low-u-calibration.log)"
           atom_write="$(jq -ce 'select(.stage == "ticked") | .report' atom-write.log)"
+          rope_static_bound="$(jq -ce . rope-static-bound.log)"
           replace_range="$(grep -Eo '^(test [a-z_]+ \.\.\.|CHARGE .*|test result: .*)' replace-range.log | jq -R . | jq -s .)"
           jq -n \
             --argjson read "$read_lines" \
@@ -237,6 +253,7 @@ jobs:
             --arg lowURed "$low_u_red" \
             --argjson atomWrite "$atom_write" \
             --argjson replaceRange "$replace_range" \
+            --argjson ropeStaticBound "$rope_static_bound" \
             --arg jedit '${{ steps.lock.outputs.jedit }}' \
             --arg echo '${{ steps.lock.outputs.echo }}' \
             --arg edict '${{ steps.lock.outputs.edict }}' \
@@ -248,11 +265,12 @@ jobs:
             '{schema: "jim.constellation-proof/v1", warpspace: $warpspace,
               coordinates: {jedit: $jedit, echo: $echo, edict: $edict, bijou: $bijou},
               toolchain: {node: $node, rust: $rust},
-              proved: ["jedit pins equal selection", "jedit npm bijou versions equal selection", "npm run check", "edict package chain", "jedit bounded read through echo tick_once", "jedit w9 low-u mutation through the host (echo#1085 option 3)", "jedit atom write through echo tick_once with wal recovery", "jedit replace-range one-leaf and boundary edits through echo tick_once with wal recovery"],
+              proved: ["jedit pins equal selection", "jedit npm bijou versions equal selection", "npm run check", "edict package chain", "jedit bounded read through echo tick_once", "jedit w9 low-u mutation through the host (echo#1085 option 3)", "jedit atom write through echo tick_once with wal recovery", "jedit replace-range one-leaf and boundary edits through echo tick_once with wal recovery", "jedit rope replace-range static bound within declared budget within echo ceilings"],
               boundedRead: $read,
               lowUMutation: {observed: $lowU, calibrationRed: $lowURed},
               atomWrite: $atomWrite,
               replaceRange: $replaceRange,
+              ropeStaticBound: $ropeStaticBound,
               run: $run}' > proof.json
           {
             echo '### Constellation proven'
