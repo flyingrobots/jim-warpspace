@@ -24,8 +24,8 @@ test('the lock is the manifest: its digest and the selected jedit, echo and edic
 // The selected Echo and compiler commits are those Jim's bounded read is proven
 // at (jedit's `edict/replace-range/edict.toolchain-lock.json`).
 test('the selection is the Echo and compiler commits Jim reads through tick_once at', () => {
-  assert.equal(pinned('echo'), '0c25cd73b08d7b48c52486bd456e90d2785f1e71');
-  assert.equal(pinned('edict'), '4805882c69b88cd05141b4ba79b987d358b98b50');
+  assert.equal(pinned('echo'), '6c02bc5e036c6396797427d3a6ca3c406d80ae97');
+  assert.equal(pinned('edict'), '1f46a521459f57058fe0083c6b7e59d019e5035d');
 });
 
 test('prove runs Jim\'s bounded read through Echo\'s tick and names it in the receipt', () => {
