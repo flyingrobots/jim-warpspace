@@ -82,8 +82,8 @@ Fork this repository and enable Actions on the fork. Every checkout in `prove`
 uses public HTTPS, so a fork needs no secrets. Push any commit to the fork's
 `main`, or run the workflow from the fork's Actions tab, and compare the fork's
 `constellation-proof` receipt with the milestone receipt above. The `run` and
-`warpspace` fields name your fork's run and commit, so they differ, and so does the
-wall-clock time in the ReplaceRange `test result:` line; `schema`,
+`warpspace` fields name your fork's run and commit, so they differ, and so
+does the wall-clock time in the ReplaceRange `test result:` line; `schema`,
 `coordinates`, `toolchain` and the other recorded results should match.
 
 ### Anyone: locally
