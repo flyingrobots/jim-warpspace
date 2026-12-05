@@ -38,13 +38,16 @@ table that follows:
 
 | Evidence | Value |
 | --- | --- |
-| WARPSpace revision | [`4ebb4dd4`][ws-rev] |
-| Run | [`prove` run 47486949794][milestone-run] (push to main, success) |
-| Receipt | `constellation-proof` artifact `proof.json`, SHA-256 `f436f39a4a782917f2bfa50f381d3fcdd83c616538cdbfed05be05ea2e88ce17` (artifact digest `sha256:1501cfd2f6c4e4dfbe4e310a9cae7cda647091a215b82aad451b8ab5baa17403`) |
+| WARPSpace revision | [`aa184241`][ws-rev] |
+| Run | [`prove` run 47506781207][milestone-run] (push to main, success) |
+| Receipt | `constellation-proof` artifact `proof.json`, attached to the release as `proof-corrected.json`, SHA-256 `c8bceca096a50052cc656e9a2924a345f2e1e675b9498c159083f1337d434e3a` (artifact digest `sha256:4d8869b62a2367c1732de31f86fb62e60459a03ba0e1f6c94e2f5faa6994035d`) |
 
 The receipt names the commits and toolchain and records every result above.
 Actions artifacts expire (this one on 2027-03-05), so the same receipt and its
 digest are attached to the [milestone release][release] as a durable copy.
+The release also keeps the first run's `proof.json` (SHA-256 `f436f39a…`)
+unchanged, but that receipt lacks `coordinates.edict` and does not conform to
+`jim.constellation-proof/v1` (flyingrobots/jim-warpspace#51).
 [docs/maintaining.md](docs/maintaining.md) describes each step in full.
 
 ## Selected Constellation
@@ -56,7 +59,7 @@ digest are attached to the [milestone release][release] as a durable copy.
 | [ambyte-lang/ambyte][ambyte] (the Ambyte compiler) | `1f46a521` | the compiler commit that editor commit is pinned to |
 | [flyingrobots/bijou][bijou] | `123f4a61` | the 7.2.0 release Jedit installs from npm |
 
-These are the commits run 47486949794 checked. If `warpspace.lock.json` on main
+These are the commits run 47506781207 checked. If `warpspace.lock.json` on main
 selects different commits, this table and the evidence above are updated in the
 same change that records a new green run. The lock has the full commits, and
 also pins Wesley, Graft, Warp-TTD and Continuum for local development.
@@ -225,7 +228,7 @@ Referencing the component repositories does not relicense them.
 [echo]: https://github.com/flyingrobots/echo
 [ambyte]: https://github.com/ambyte-lang/ambyte
 [bijou]: https://github.com/flyingrobots/bijou
-[ws-rev]: https://github.com/flyingrobots/jim-warpspace/commit/4ebb4dd45cff9b28dc98f4f809cf4bf5d1fbdbd8
-[milestone-run]: https://github.com/flyingrobots/jim-warpspace/actions/runs/47486949794
+[ws-rev]: https://github.com/flyingrobots/jim-warpspace/commit/aa184241189c70f30768acc3d23d055e3ca2bc90
+[milestone-run]: https://github.com/flyingrobots/jim-warpspace/actions/runs/47506781207
 [release]: https://github.com/flyingrobots/jim-warpspace/releases/tag/constellation-proof-2026-12-05
 [glossary]: https://github.com/flyingrobots/continuum/blob/docs/warpspace-vocabulary-86/docs/reference/glossary.md#warpspace-composition
