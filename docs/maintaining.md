@@ -7,9 +7,10 @@ nightly drift report. Newcomers should start with the [README](../README.md).
 
 `warpspace.toml` is the manifest: the human-editable declaration of what this
 WARPSpace selects. `warpspace.lock.json` is the lock: the exact Git commit of
-each repository the manifest selected. Locking proves which commits were
-selected and that the selection is reproducible. It does not prove that the
-pinned repositories work together; the `prove` workflow does that.
+each repository the manifest selected. Locking records which commits were
+selected. It does not prove that the pinned repositories work together, or
+that building them reproduces any result; only a green `prove` run on a lock is
+evidence, and only for that lock.
 
 The lock records eight repositories. `prove` checks out four of them: Jedit,
 Echo, the Ambyte compiler (`amblicit`) and Bijou. Wesley, Graft, Warp-TTD and
@@ -114,7 +115,8 @@ worth keeping.
 
 ## Nightly drift report
 
-The `try-latest` job runs every night and on manual dispatch. It asks whether
+The `try-latest` job runs every night, and on a manual dispatch only when its
+`drift` input is `true`. It asks whether
 Jedit main still works on Echo main and Ambyte compiler main, and reports to the
 open issue *Jim on Echo and Edict main*: proven, with the Jedit relock patch
 attached to the run; broken, with the failing stage; or inconclusive, when the

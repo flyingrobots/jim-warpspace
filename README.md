@@ -81,7 +81,9 @@ set to `true`.
 Fork this repository and enable Actions on the fork. Every checkout in `prove`
 uses public HTTPS, so a fork needs no secrets. Push any commit to the fork's
 `main`, or run the workflow from the fork's Actions tab, and compare the fork's
-`constellation-proof` receipt with the milestone receipt above.
+`constellation-proof` receipt with the milestone receipt above. The `run` and
+`warpspace` fields name your fork's run and commit, so they differ; `schema`,
+`coordinates`, `toolchain` and the recorded results should match.
 
 ### Anyone: locally
 
@@ -125,7 +127,12 @@ written for Actions, so substitute as you go:
   replace each later `${{ steps.lock.outputs.NAME }}` or
   `${{ steps.toolchain.outputs.NAME }}` with the `NAME=` value that file holds;
 - the `Free the earlier build outputs` step only reclaims runner disk, and you
-  can skip it locally if you have the space.
+  can skip it locally if you have the space;
+- the `Write receipt` step reads `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY`,
+  `GITHUB_RUN_ID` and `GITHUB_SHA` for the receipt's `run` and `warpspace`
+  fields, and appends to `GITHUB_STEP_SUMMARY`. Set `GITHUB_SHA` to the
+  WARPSpace commit you cloned, set `GITHUB_STEP_SUMMARY` to a scratch file, and
+  expect `run` to name no real run.
 
 The job's timeout on a GitHub-hosted runner is 90 minutes, and its Rust build
 output is large enough that the workflow frees it before the mutation step.
