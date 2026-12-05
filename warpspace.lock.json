@@ -1,10 +1,10 @@
 {
   "kind": "warpspace.constellation-lock.v1",
   "version": 1,
-  "lockedAt": "2026-12-05T01:33:57.107Z",
+  "lockedAt": "2026-12-05T04:56:30.439Z",
   "manifest": {
     "path": "warpspace.toml",
-    "sha256": "a226df3e1f7e6204e0e5a787df52bea5498934b39767606cfe14a1159b7f2b92"
+    "sha256": "f22bafaf1d30a93681012d6fc45af0e393be398491052212fd29e36f8bc11e50"
   },
   "warpspace": {
     "name": "jim",
@@ -13,7 +13,7 @@
   "repos": [
     {
       "name": "jedit",
-      "git": "git@github.com:flyingrobots/jedit.git",
+      "git": "git@github.com:flyingrobots/jim-editor.git",
       "rev": "1d4654ffd88ee45fc7670e62240831c4346139bc",
       "resolved": "1d4654ffd88ee45fc7670e62240831c4346139bc",
       "path": "jedit",
@@ -29,7 +29,7 @@
     },
     {
       "name": "amblicit",
-      "git": "git@github.com:flyingrobots/amblicit.git",
+      "git": "git@github.com:ambyte-lang/ambyte.git",
       "rev": "1f46a521459f57058fe0083c6b7e59d019e5035d",
       "resolved": "1f46a521459f57058fe0083c6b7e59d019e5035d",
       "path": "amblicit",

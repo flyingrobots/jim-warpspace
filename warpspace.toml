@@ -19,7 +19,7 @@ JIM_WARPSPACE_ROOT = "/warpspaces/jim"
 # recovery, and its ReplaceRange edits (one leaf and across a leaf boundary)
 # with WAL recovery go through its product host and Echo's tick_once.
 [repos.jedit]
-git = "git@github.com:flyingrobots/jedit.git"
+git = "git@github.com:flyingrobots/jim-editor.git"
 rev = "1d4654ffd88ee45fc7670e62240831c4346139bc"
 path = "jedit"
 
@@ -34,7 +34,7 @@ path = "echo"
 # jedit's transitional Rust handlers. The compiler commit Jedit's package chains are pinned to; the
 # prove workflow fails unless Jedit at the selected rev is pinned here.
 [repos.amblicit]
-git = "git@github.com:flyingrobots/amblicit.git"
+git = "git@github.com:ambyte-lang/ambyte.git"
 rev = "1f46a521459f57058fe0083c6b7e59d019e5035d"
 path = "amblicit"
 
