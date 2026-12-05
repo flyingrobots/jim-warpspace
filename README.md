@@ -31,14 +31,13 @@ repositories work together.
 
 | Repository | Commit | Why |
 | --- | --- | --- |
-| [flyingrobots/jedit](https://github.com/flyingrobots/jedit) | `5c0214a0` | Jedit main with the authored ReplaceRange (flyingrobots/jedit#296) and the schedule-row and `bufferKey` fixes (flyingrobots/jedit#473) |
-| [flyingrobots/echo](https://github.com/flyingrobots/echo) | `6c02bc5e` | the Echo commit that Jedit commit is pinned to |
+| [flyingrobots/jedit](https://github.com/flyingrobots/jedit) | `1d4654ff` | Jedit main with the authored ReplaceRange (flyingrobots/jedit#296), the schedule-row and `bufferKey` fixes (flyingrobots/jedit#473) and the relock to Echo main (flyingrobots/jedit#475) |
+| [flyingrobots/echo](https://github.com/flyingrobots/echo) | `d1701c13` | the Echo commit that Jedit commit is pinned to: Echo main with the batched promotion (flyingrobots/echo#1327, #1331, #1332), the runtime allocation check (flyingrobots/echo#1325) and the cross-check refresh (flyingrobots/echo#1355) |
 | [flyingrobots/amblicit](https://github.com/flyingrobots/amblicit) (the Ambyte compiler) | `1f46a521` | the compiler commit that Jedit commit is pinned to |
 | [flyingrobots/bijou](https://github.com/flyingrobots/bijou) | `123f4a61` | the 7.2.0 release Jedit installs from npm |
 
-Echo main has moved on (it now includes the batched component promotion and
-flyingrobots/echo#1325), but Jedit main is not yet pinned to it, so this is the
-latest selection `prove` can prove. The compiler repository was earlier named
+This is the latest selection `prove` can prove: Jedit main is pinned to Echo
+main, and Echo pins this compiler commit. The compiler repository was earlier named
 `edict`; the name survives only as literal identifiers: Jedit's paths, flags
 and variables (such as `jedit/edict/`, `--edict-repo` and `EDICT_REPO`), the
 `edict.core-cost/v2` cost model, `docs/jim-on-edict.md`, and the nightly drift
