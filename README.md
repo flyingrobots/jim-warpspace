@@ -80,16 +80,16 @@ You need:
 
 Then:
 
-1. Clone Jedit, Echo, the compiler and Bijou as siblings named `jedit/`,
-   `echo/`, `amblicit/` and `bijou/`, each checked out at the commit
-   `warpspace.lock.json` gives it.
+1. Clone this repository as `warpspace/`, and Jedit, Echo, the compiler and
+   Bijou beside it as `jedit/`, `echo/`, `amblicit/` and `bijou/`, each checked
+   out at the commit `warpspace.lock.json` gives it.
 2. Run each `run:` step of the `prove-lock` job in
    [`.github/workflows/prove.yml`](.github/workflows/prove.yml) in order, from
    the directory and with the environment variables the step names. Replace
    `${{ github.workspace }}` with the directory that holds the four checkouts.
 
-The full job takes up to 90 minutes on a GitHub-hosted runner and needs several
-GiB of disk for Rust build output.
+The job's timeout on a GitHub-hosted runner is 90 minutes, and its Rust build
+output is large enough that the workflow frees it before the mutation step.
 
 ## Vocabulary
 
