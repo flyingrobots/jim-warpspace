@@ -270,7 +270,7 @@ jobs:
             --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             --arg warpspace "$GITHUB_SHA" \
             '{schema: "jim.constellation-proof/v1", warpspace: $warpspace,
-              coordinates: {jedit: $jedit, echo: $echo, amblicit: $amblicit, bijou: $bijou},
+              coordinates: {jedit: $jedit, echo: $echo, edict: $amblicit, bijou: $bijou},
               toolchain: {node: $node, rust: $rust},
               proved: ["jedit pins equal selection", "jedit npm bijou versions equal selection", "npm run check", "ambyte package chain", "jedit bounded read through echo tick_once", "jedit w9 low-u mutation through the host (echo#1085 option 3)", "jedit atom write through echo tick_once with wal recovery", "jedit replace-range one-leaf and boundary edits through echo tick_once with wal recovery", "jedit rope replace-range static bound within declared budget within echo ceilings"],
               boundedRead: $read,

@@ -65,7 +65,7 @@ test('the manifest, lock and prove workflow name the compiler by its current rep
   assert.equal(editor.git, 'git@github.com:flyingrobots/jim-editor.git');
   assert.match(workflow, /repository: flyingrobots\/jim-editor\n/u);
   assert.match(workflow, /--edict-repo \.\.\/amblicit/u);
-  assert.match(workflow, /coordinates: \{jedit: \$jedit, echo: \$echo, amblicit: \$amblicit, bijou: \$bijou\}/u);
+  assert.match(workflow, /coordinates: \{jedit: \$jedit, echo: \$echo, edict: \$amblicit, bijou: \$bijou\}/u);
 });
 
 test('prove runs this repository\'s tests', () => {
