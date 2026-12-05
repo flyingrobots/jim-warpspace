@@ -58,13 +58,13 @@ main, on every pull request and on manual dispatch. In order, it:
    fresh process recovers after the writer is killed after the acceptance
    record and after the tick record, and commits exactly once. This is an Echo
    fixed operation, not an Ambyte authored effect.
-9. **ReplaceRange** (flyingrobots/jedit#436). The Ambyte-compiled package runs
+9. **ReplaceRange** (flyingrobots/jim-editor#436). The Ambyte-compiled package runs
    as an authored-effect Action through `tick_once`: one edit inside one leaf
    and one crossing a leaf boundary. Each receipt's commit equals Echo's history
    tip, and the text read back from the committed rope equals a byte-splice
    reference model. A fresh host recovers after a writer is aborted on a
    filesystem WAL after acceptance and after the tick, with no second apply.
-10. **Static cost bound** (flyingrobots/jedit#465). The selected compiler builds
+10. **Static cost bound** (flyingrobots/jim-editor#465). The selected compiler builds
     the committed rope application under `edict.core-cost/v2`. The bound it
     reports must be at most `jedit.text@2.replaceRangeBudget` in the adapter and
     the Echo configuration, which must in turn be at most Echo's
