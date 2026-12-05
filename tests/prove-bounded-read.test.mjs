@@ -48,18 +48,22 @@ test('prove runs Jim\'s low-U mutation through the host, calibrates it, and name
   assert.match(workflow, /lowUMutation: \{observed: \$lowU, calibrationRed: \$lowURed\}/u);
 });
 
-// The compiler repository is flyingrobots/amblicit. Its earlier name survives
-// only in Jedit's own paths and flags and in the nightly drift report.
+// The compiler repository is ambyte-lang/ambyte and the editor repository is
+// flyingrobots/jim-editor. The lock entries keep their local names (`amblicit`,
+// `jedit`) because those are checkout paths, not repository locators.
 test('the manifest, lock and prove workflow name the compiler by its current repository', () => {
   const entry = lock.repos.find((repo) => repo.name === 'amblicit');
-  assert.equal(entry.git, 'git@github.com:flyingrobots/amblicit.git');
+  assert.equal(entry.git, 'git@github.com:ambyte-lang/ambyte.git');
   assert.equal(entry.path, 'amblicit');
-  assert.match(manifest, /^\[repos\.amblicit\]\ngit = "git@github\.com:flyingrobots\/amblicit\.git"$/mu);
+  assert.match(manifest, /^\[repos\.amblicit\]\ngit = "git@github\.com:ambyte-lang\/ambyte\.git"$/mu);
   for (const [name, text] of [['manifest', manifest], ['lock', JSON.stringify(lock)], ['workflow', workflow]]) {
-    assert.doesNotMatch(text, /flyingrobots\/edict|repos\.edict|"name":"edict"/u, `${name} still names the edict repository`);
+    assert.doesNotMatch(text, /flyingrobots\/(edict|amblicit|jedit)\b|repos\.edict|"name":"edict"/u, `${name} still names a retired repository`);
   }
   assert.match(workflow, /for repo in jedit echo amblicit bijou; do/u);
-  assert.match(workflow, /repository: flyingrobots\/amblicit\n\s+ref: \$\{\{ steps\.lock\.outputs\.amblicit \}\}\n\s+path: amblicit/u);
+  assert.match(workflow, /repository: ambyte-lang\/ambyte\n\s+ref: \$\{\{ steps\.lock\.outputs\.amblicit \}\}\n\s+path: amblicit/u);
+  const editor = lock.repos.find((repo) => repo.name === 'jedit');
+  assert.equal(editor.git, 'git@github.com:flyingrobots/jim-editor.git');
+  assert.match(workflow, /repository: flyingrobots\/jim-editor\n/u);
   assert.match(workflow, /--edict-repo \.\.\/amblicit/u);
   assert.match(workflow, /coordinates: \{jedit: \$jedit, echo: \$echo, amblicit: \$amblicit, bijou: \$bijou\}/u);
 });

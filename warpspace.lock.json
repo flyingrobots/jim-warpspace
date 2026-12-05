@@ -4,7 +4,7 @@
   "lockedAt": "2026-12-04T23:17:27.298Z",
   "manifest": {
     "path": "warpspace.toml",
-    "sha256": "d90edc3e815e20a594e822b70b9c03ef9c138a57f6c3c414ae9a8f43b201f227"
+    "sha256": "104dc4b36424629420fcbcc41ea130399e6075e47db2e4ab48aca44d753c08be"
   },
   "warpspace": {
     "name": "jim",
@@ -13,7 +13,7 @@
   "repos": [
     {
       "name": "jedit",
-      "git": "git@github.com:flyingrobots/jedit.git",
+      "git": "git@github.com:flyingrobots/jim-editor.git",
       "rev": "5c0214a0aaf33eca9f07d5c229e8f77b0d07f109",
       "resolved": "5c0214a0aaf33eca9f07d5c229e8f77b0d07f109",
       "path": "jedit",
@@ -29,7 +29,7 @@
     },
     {
       "name": "amblicit",
-      "git": "git@github.com:flyingrobots/amblicit.git",
+      "git": "git@github.com:ambyte-lang/ambyte.git",
       "rev": "1f46a521459f57058fe0083c6b7e59d019e5035d",
       "resolved": "1f46a521459f57058fe0083c6b7e59d019e5035d",
       "path": "amblicit",
