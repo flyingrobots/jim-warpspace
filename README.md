@@ -37,7 +37,7 @@ repositories work together.
 | [flyingrobots/bijou](https://github.com/flyingrobots/bijou) | `123f4a61` | the 7.2.0 release Jedit installs from npm |
 
 This is the latest selection `prove` can prove: Jedit main is pinned to Echo
-main, and Echo pins this compiler commit. The compiler repository was earlier named
+main, and Jedit pins this compiler commit, the one Echo's provider-host check uses. The compiler repository was earlier named
 `edict`; the name survives only as literal identifiers: Jedit's paths, flags
 and variables (such as `jedit/edict/`, `--edict-repo` and `EDICT_REPO`), the
 `edict.core-cost/v2` cost model, `docs/jim-on-edict.md`, and the nightly drift
