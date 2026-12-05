@@ -82,41 +82,58 @@ Fork this repository and enable Actions on the fork. Every checkout in `prove`
 uses public HTTPS, so a fork needs no secrets. Push any commit to the fork's
 `main`, or run the workflow from the fork's Actions tab, and compare the fork's
 `constellation-proof` receipt with the milestone receipt above. The `run` and
-`warpspace` fields name your fork's run and commit, so they differ; `schema`,
-`coordinates`, `toolchain` and the recorded results should match.
+`warpspace` fields name your fork's run and commit, so they differ, and so does the
+wall-clock time in the ReplaceRange `test result:` line; `schema`,
+`coordinates`, `toolchain` and the other recorded results should match.
 
 ### Anyone: locally
 
 There is no one-command local proof yet (flyingrobots/jim-warpspace#21); the
 steps below mirror the `prove selected constellation` job.
 
+Verified from an empty directory on 2026-12-05 at WARPSpace `531f277`, on
+macOS arm64 with fresh rustup, Cargo and npm homes (flyingrobots/jim-warpspace#50):
+every step passed in about 21 minutes and used about 8 GiB of disk.
+
 You need:
 
-- git and jq;
+- bash, git and jq. The steps use bash syntax (`[[ ]]`, `(( ))`,
+  `set -o pipefail`), so run them in bash, not zsh or sh;
 - Node 22.23.1 with npm (the version
   `jedit/edict/replace-range/edict.toolchain-lock.json` pins at the selected
   editor commit);
-- rustup with the Rust 1.96.0 toolchain (the same file's pin):
-  `rustup toolchain install 1.96.0 --profile minimal`. The workflow installs no
-  extra targets.
+- rustup with the Rust 1.96.0 toolchain (the same file's pin). Jedit has no
+  `rust-toolchain.toml`, so its `cargo` commands use your default toolchain; on
+  a fresh rustup with no default they fail. Install and select it:
+
+  ```sh
+  rustup toolchain install 1.96.0 --profile minimal
+  rustup default 1.96.0
+  ```
+
+  The workflow installs no extra targets.
 
 Then, from an empty directory, clone everything over public HTTPS at the
-locked commits:
+locked commits. The workflow reads each repository's `.resolved` field; in this
+lock it equals `.rev`:
 
 ```sh
 git clone https://github.com/flyingrobots/jim-warpspace.git warpspace
 for entry in jedit:flyingrobots/jim-editor echo:flyingrobots/echo amblicit:ambyte-lang/ambyte bijou:flyingrobots/bijou; do
   name=${entry%%:*} repo=${entry#*:}
-  rev=$(jq -r --arg n "$name" '.repos[] | select(.name == $n) | .rev' warpspace/warpspace.lock.json)
+  rev=$(jq -r --arg n "$name" '.repos[] | select(.name == $n) | .resolved' warpspace/warpspace.lock.json)
   git clone "https://github.com/$repo.git" "$name"
   git -C "$name" checkout --detach "$rev"
 done
 ```
 
 Run each `run:` step of the `prove-lock` job in
-[`.github/workflows/prove.yml`](.github/workflows/prove.yml) in order, from the
-directory and with the environment variables the step names. The steps are
-written for Actions, so substitute as you go:
+[`.github/workflows/prove.yml`](.github/workflows/prove.yml) in order. A step
+with `working-directory:` runs in that directory; a step without one runs in
+the directory that holds the checkouts. Set only the environment variables the
+step names, and make sure `CARGO_TARGET_DIR` is unset otherwise: the atom write
+and ReplaceRange steps reuse the build `npm run check` left in Jedit's own
+`target` directory. The steps are written for Actions, so substitute as you go:
 
 - replace `${{ github.workspace }}` with the directory that holds the
   checkouts;
@@ -126,13 +143,18 @@ written for Actions, so substitute as you go:
   `$GITHUB_OUTPUT`. Set `GITHUB_OUTPUT` to a scratch file before them, and
   replace each later `${{ steps.lock.outputs.NAME }}` or
   `${{ steps.toolchain.outputs.NAME }}` with the `NAME=` value that file holds;
-- the `Free the earlier build outputs` step only reclaims runner disk, and you
-  can skip it locally if you have the space;
+- skip the `Free the earlier build outputs` step. It only reclaims runner disk,
+  and the mutation step does not need it when you have the space;
 - the `Write receipt` step reads `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY`,
   `GITHUB_RUN_ID` and `GITHUB_SHA` for the receipt's `run` and `warpspace`
   fields, and appends to `GITHUB_STEP_SUMMARY`. Set `GITHUB_SHA` to the
   WARPSpace commit you cloned, set `GITHUB_STEP_SUMMARY` to a scratch file, and
   expect `run` to name no real run.
+
+Compare your `proof.json` with the milestone receipt as for a fork. In the
+verified run, every field except `warpspace`, `run` and the wall-clock time in
+the ReplaceRange `test result:` line matched release
+`constellation-proof-2026-12-05`.
 
 The job's timeout on a GitHub-hosted runner is 90 minutes, and its Rust build
 output is large enough that the workflow frees it before the mutation step.
