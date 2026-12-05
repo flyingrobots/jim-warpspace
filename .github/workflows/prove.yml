@@ -15,6 +15,11 @@ on:
   schedule:
     - cron: '17 9 * * *'
   workflow_dispatch:
+    inputs:
+      drift:
+        description: Also run the drift report against Echo and Ambyte compiler main
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -289,7 +294,7 @@ jobs:
 
   try-latest:
     name: try Echo and Ambyte compiler main
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.drift)
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:

@@ -1,125 +1,194 @@
-# Jim WARPspace
+# Jim WARPSpace
 
-This directory is the local Jedit/Jim development constellation. It keeps
-Jedit next to isolated sibling checkouts so work on Echo, the Ambyte compiler, Wesley, Bijou,
-Graft, Warp-TTD, or Continuum can happen without changing the other copies under
-`/Users/james/git`.
+Jim WARPSpace records the component revisions used to build and verify Jim, the
+editor. It runs integration checks against the selected constellation and
+records their results. Jim's application source lives in
+[`flyingrobots/jim-editor`][editor].
 
-## Layout
+Jim is a text editor whose edits are written in the Ambyte language and
+executed by the Echo runtime. This repository holds no editor code. It holds a
+manifest (`warpspace.toml`), a lock (`warpspace.lock.json`) and the `prove`
+workflow (`.github/workflows/prove.yml`). The lock records which commits are
+selected; it does not by itself prove anything. Only a green `prove` run on a
+lock is evidence, and only for that lock.
 
-```text
-jim/
-  jedit/
-  echo/
-  amblicit/
-  wesley/
-  continuum/
-  warp-ttd/
-  bijou/
-  graft/
-  docs/
-  warpspace.toml
-  warpspace.lock.json
-```
+## Verified milestone
 
-`warpspace.toml` is the human-editable intent file. `warpspace.lock.json`
-records the exact Git coordinates selected for this workspace. Locking proves
-coordinate identity and reproducibility. It does not prove that the pinned
-repositories work together.
+The milestone run below checked these results, at exactly the commits in the
+table that follows:
+
+- **Atom write, with recovery.** A write goes through a real Echo tick, is read
+  back, and its receipt matches the commit Echo records. A fresh process
+  recovers after the writer is killed mid-write and applies the write exactly
+  once. The write uses an Echo built-in operation, not Ambyte code.
+- **Bounded read.** The read package built from Jim's source runs through
+  Echo's tick, and every case matches the Ambyte specification's test vectors.
+- **ReplaceRange edits.** A text replacement compiled from Ambyte commits
+  through a real tick, both inside one leaf of the text rope and across a leaf
+  boundary. Each edit has a receipt, the resulting text matches a reference
+  model, and a fresh process recovers after a crash without applying the edit
+  twice.
+- **Static cost bound.** The compiler's worst-case cost bound for ReplaceRange
+  is within its declared budget, and that budget is within Echo's step and
+  allocation ceilings.
+- **Low-U mutation.** A deliberately mutated copy of Echo, whose read charge
+  exceeds the static bound by one, is caught: Jim's host reports
+  `ChargeExceedsBound` with the same charge and bound the Ambyte oracle
+  predicts. This is mutation evidence, not conformance.
+
+| Evidence | Value |
+| --- | --- |
+| WARPSpace revision | [`4ebb4dd4`][ws-rev] |
+| Run | [`prove` run 47486949794][milestone-run] (push to main, success) |
+| Receipt | `constellation-proof` artifact `proof.json`, SHA-256 `f436f39a4a782917f2bfa50f381d3fcdd83c616538cdbfed05be05ea2e88ce17` (artifact digest `sha256:1501cfd2f6c4e4dfbe4e310a9cae7cda647091a215b82aad451b8ab5baa17403`) |
+
+The receipt names the commits and toolchain and records every result above.
+Actions artifacts expire (this one on 2027-03-05), so the same receipt and its
+digest are attached to the [milestone release][release] as a durable copy.
+[docs/maintaining.md](docs/maintaining.md) describes each step in full.
 
 ## Selected Constellation
 
 | Repository | Commit | Why |
 | --- | --- | --- |
-| [flyingrobots/jedit](https://github.com/flyingrobots/jedit) | `1d4654ff` | Jedit main with the authored ReplaceRange (flyingrobots/jedit#296), the schedule-row and `bufferKey` fixes (flyingrobots/jedit#473) and the relock to Echo main (flyingrobots/jedit#475) |
-| [flyingrobots/echo](https://github.com/flyingrobots/echo) | `d1701c13` | the Echo commit that Jedit commit is pinned to: Echo main with the batched promotion (flyingrobots/echo#1327, #1331, #1332), the runtime allocation check (flyingrobots/echo#1325) and the cross-check refresh (flyingrobots/echo#1355) |
-| [flyingrobots/amblicit](https://github.com/flyingrobots/amblicit) (the Ambyte compiler) | `1f46a521` | the compiler commit that Jedit commit is pinned to |
-| [flyingrobots/bijou](https://github.com/flyingrobots/bijou) | `123f4a61` | the 7.2.0 release Jedit installs from npm |
+| [flyingrobots/jim-editor][editor] | `1d4654ff` | Jim's editor main with the authored ReplaceRange (flyingrobots/jim-editor#296), the schedule-row and `bufferKey` fixes (flyingrobots/jim-editor#473) and the relock to Echo main (flyingrobots/jim-editor#475) |
+| [flyingrobots/echo][echo] | `d1701c13` | the Echo commit that editor commit is pinned to: Echo main with the batched promotion (flyingrobots/echo#1327, #1331, #1332), the runtime allocation check (flyingrobots/echo#1325) and the cross-check refresh (flyingrobots/echo#1355) |
+| [ambyte-lang/ambyte][ambyte] (the Ambyte compiler) | `1f46a521` | the compiler commit that editor commit is pinned to |
+| [flyingrobots/bijou][bijou] | `123f4a61` | the 7.2.0 release Jedit installs from npm |
 
-This is the latest selection `prove` can prove: Jedit main is pinned to Echo
-main, and Jedit pins this compiler commit, the one Echo's provider-host check uses. The compiler repository was earlier named
-`edict`; the name survives only as literal identifiers: Jedit's paths, flags
-and variables (such as `jedit/edict/`, `--edict-repo` and `EDICT_REPO`), the
-`edict.core-cost/v2` cost model, `docs/jim-on-edict.md`, and the nightly drift
-report. The `constellation-proof` receipt names the compiler commit under
-`amblicit`.
-
-Echo and the Ambyte compiler are selected at the commits Jedit is pinned to, and the `prove` workflow (`.github/workflows/prove.yml`) proves the selection on every change to this repository. It checks out the selected Jedit, Echo, and Ambyte compiler commits, regenerates Jedit for that Echo and compiler with `jedit/scripts/deps/echo-edict-relock.mjs`, and fails unless that changes nothing, so Jedit's committed pins are the selection. Jedit installs Bijou from npm, so the workflow also checks out the selected Bijou commit and fails unless every Bijou package Jedit installs carries the version that package has at that commit. It then runs Jedit's full suite and Ambyte package chain, then Jim's bounded read: the package built from Jim's source is driven through Jim's product host and Echo's public `tick_once`, with every W9 case asserted against the Ambyte specification's vectors. It then runs Jim's atom write: Echo's fixed compare-and-set operation submitted as a WAL-acknowledged Action, committed by `tick_once`, read back, its receipt's commit, state roots and tick checked against Echo's history, and recovered by a fresh process after the writer is killed after the acceptance record and after the tick record, committing exactly once (an Echo fixed operation, not an Ambyte authored effect). It then runs Jim's ReplaceRange (flyingrobots/jedit#436): the Ambyte-compiled package as an authored-effect Action through `tick_once`, one edit inside one leaf and one crossing a leaf boundary, each receipt's commit equal to Echo's history tip, the text read back from the committed rope equal to a byte-splice reference model, and recovery by a fresh host after a writer is aborted on a filesystem WAL after acceptance and after the tick, with no second apply. It then holds the rope ReplaceRange's whole-program static bound under its declared budget (flyingrobots/jedit#465): the selected compiler builds the committed rope application under `edict.core-cost/v2`, and the bound it reports must be at most the `jedit.text@2.replaceRangeBudget` in the adapter and the Echo configuration, which must in turn be at most Echo's `EFFECT_STEP_CEILING_V1` and `EFFECT_ALLOCATION_CEILING_V1`. This is a static bound, not a runtime charge or peak RSS. It then runs Jim's W9 low-`U` mutation (flyingrobots/echo#1085, option 3), which is mutation evidence and not conformance: Echo's patch, vendored in Jedit and checked against Echo's at the selected commit, is applied to a scratch copy of the selected Echo, never to the build above, and Jim's product host must publish `ChargeExceedsBound` with charge `M + 8` and bound `M + 7`, equal to the Ambyte oracle's; a calibration run with a patch that leaves the price intact must fail. It publishes a `constellation-proof` receipt naming all four commits and listing each bounded-read case with its observation digest and charge, the low-`U` violation with the calibration's RED line, the atom write's report with its receipt, the ReplaceRange test lines with each edit's tariff/3 charge, and the rope static bound with its budget and ceilings. The lock is proven for Jim only at a green run; a lock change that is not green is a selection, not a proof.
-
-Every night `try-latest` asks the same question of Jedit main on Echo main and Ambyte compiler main, and reports to the open issue *Jim on Echo and Edict main*: proven with the Jedit relock patch attached to the run, broken with the failing stage, or inconclusive when the checks did not finish. Each run resolves those branches once and reports the available full commits; a green run proves that tuple, not whatever the branches point to later. It never changes the lock. Moving the constellation forward is a Jedit pull request that applies the relock, followed by a lock change here that `prove` turns green.
-
-When reporting succeeds, `scripts/report-drift.sh` replaces the issue body with
-that run's verdict, available coordinates and run link. Concurrent runs may
-finish out of start order; this is reporting completion order, not a monotonic
-run-start guarantee. Cancelled or skipped checks are inconclusive. Manual body
-edits are replaced, while older comments remain. Command tests use stubbed `gh`
-and `git`; they do not establish live GitHub API conformance. Run them with
-`node --test tests/report-drift.test.mjs`.
-
-The `echo/` checkout is also not currently at its selected coordinate — it
-holds active work on `cycle/660-causal-receipt-history`, which was deliberately
-left in place. A clean checkout of the selected Echo coordinate therefore does
-not exist inside this workspace, so `warpspace verify` reports a head mismatch
-by design rather than by accident.
-
-`docs/jim-on-edict.md` analyses what it would take to replace Jim's transitional
-Rust operation handlers with Ambyte-authored law.
+These are the commits run 47486949794 checked. If `warpspace.lock.json` on main
+selects different commits, this table and the evidence above are updated in the
+same change that records a new green run. The lock has the full commits, and
+also pins Wesley, Graft, Warp-TTD and Continuum for local development.
 
 ## Reproduce
 
-The proof is the `prove` workflow's `prove selected constellation` job on any
-change to this repository; its `constellation-proof` artifact is the receipt.
-To rerun it on the current lock:
+### Maintainers: rerun in CI
+
+Rerunning `prove` needs write access to this repository, so this is for
+maintainers only:
 
 ```sh
-gh workflow run prove.yml --repo flyingrobots/jim --ref main
+gh workflow run prove.yml --repo flyingrobots/jim-warpspace --ref main
 ```
 
-To reproduce it locally, check out the four selected commits as siblings
-(`jedit/`, `echo/`, `amblicit/`, `bijou/`) and run the job's steps in order from
-`.github/workflows/prove.yml`, with the Node and Rust releases that
-`jedit/edict/replace-range/edict.toolchain-lock.json` pins.
+A manual run checks only the locked selection. The nightly drift report
+(`try-latest`) runs on its schedule, or on a manual run with the `drift` input
+set to `true`.
 
-To regenerate the lock after editing `warpspace.toml`, from this directory:
+### Anyone: in a fork
+
+Fork this repository and enable Actions on the fork. Every checkout in `prove`
+uses public HTTPS, so a fork needs no secrets. Push any commit to the fork's
+`main`, or run the workflow from the fork's Actions tab, and compare the fork's
+`constellation-proof` receipt with the milestone receipt above. The `run` and
+`warpspace` fields name your fork's run and commit, so they differ; `schema`,
+`coordinates`, `toolchain` and the recorded results should match.
+
+### Anyone: locally
+
+There is no one-command local proof yet (flyingrobots/jim-warpspace#21); the
+steps below mirror the `prove selected constellation` job.
+
+You need:
+
+- git and jq;
+- Node 22.23.1 with npm (the version
+  `jedit/edict/replace-range/edict.toolchain-lock.json` pins at the selected
+  editor commit);
+- rustup with the Rust 1.96.0 toolchain (the same file's pin):
+  `rustup toolchain install 1.96.0 --profile minimal`. The workflow installs no
+  extra targets.
+
+Then, from an empty directory, clone everything over public HTTPS at the
+locked commits:
 
 ```sh
-node continuum/apps/warp/bin/warp.mjs warpspace lock warpspace.toml
+git clone https://github.com/flyingrobots/jim-warpspace.git warpspace
+for entry in jedit:flyingrobots/jim-editor echo:flyingrobots/echo amblicit:ambyte-lang/ambyte bijou:flyingrobots/bijou; do
+  name=${entry%%:*} repo=${entry#*:}
+  rev=$(jq -r --arg n "$name" '.repos[] | select(.name == $n) | .rev' warpspace/warpspace.lock.json)
+  git clone "https://github.com/$repo.git" "$name"
+  git -C "$name" checkout --detach "$rev"
+done
 ```
 
-## Verify
+Run each `run:` step of the `prove-lock` job in
+[`.github/workflows/prove.yml`](.github/workflows/prove.yml) in order, from the
+directory and with the environment variables the step names. The steps are
+written for Actions, so substitute as you go:
 
-```sh
-node continuum/apps/warp/bin/warp.mjs warpspace verify warpspace.lock.json --root "$PWD"
-```
+- replace `${{ github.workspace }}` with the directory that holds the
+  checkouts;
+- skip the `uses:` steps: the clone loop above replaces the checkouts, and
+  `setup-node` is the Node release you installed;
+- the `Read selected coordinates` and `Read pinned toolchain` steps write to
+  `$GITHUB_OUTPUT`. Set `GITHUB_OUTPUT` to a scratch file before them, and
+  replace each later `${{ steps.lock.outputs.NAME }}` or
+  `${{ steps.toolchain.outputs.NAME }}` with the `NAME=` value that file holds;
+- the `Free the earlier build outputs` step only reclaims runner disk, and you
+  can skip it locally if you have the space;
+- the `Write receipt` step reads `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY`,
+  `GITHUB_RUN_ID` and `GITHUB_SHA` for the receipt's `run` and `warpspace`
+  fields, and appends to `GITHUB_STEP_SUMMARY`. Set `GITHUB_SHA` to the
+  WARPSpace commit you cloned, set `GITHUB_STEP_SUMMARY` to a scratch file, and
+  expect `run` to name no real run.
 
-## Moving Jedit to Other Echo and Ambyte Compiler Commits
+The job's timeout on a GitHub-hosted runner is 90 minutes, and its Rust build
+output is large enough that the workflow frees it before the mutation step.
 
-Jedit's build and TUI need no sibling checkouts. To move Jedit to the Echo and
-Ambyte compiler commits checked out here, run from `jedit/`, with the Node and Rust
-releases `edict/replace-range/edict.toolchain-lock.json` pins:
+## Vocabulary
 
-```sh
-node scripts/deps/echo-edict-relock.mjs --echo-repo ../echo --edict-repo ../amblicit
-```
+This README uses the WARPSpace terms from Continuum's glossary
+([docs/reference/glossary.md, *WARPSpace composition*][glossary]; pending in
+flyingrobots/continuum#87):
 
-It regenerates the host's Echo bindings, the ReplaceRange oracle, the vendored
-lawpack, and every proof lock, then runs the Ambyte package chain.
+- **WARPSpace**: a declared composition of components, each pinned to an exact
+  revision, verified as a whole. This repository is one.
+- **Manifest**: what the WARPSpace selects (`warpspace.toml`).
+- **Lock**: exactly what the manifest selected (`warpspace.lock.json`).
+- **Constellation**: the set of commits one lock selects. It is *proven* when
+  the WARPSpace's verification, here `prove`, passes on it.
+- **Runtime**: the implementation the WARPSpace selects to run the application.
+  Jim selects Echo.
+- **Toolchain**: the tools that turn application source into operation
+  packages. For Ambyte, that is the Ambyte compiler.
 
-## Working Branches
+## Naming
 
-The sibling checkouts start detached at the lock SHAs. Before making changes in
-one of them, create a normal branch inside that repo:
+The product is Jim. The language is Ambyte, and its compiler lives in
+[ambyte-lang/ambyte][ambyte]. Jim's editor lives in
+[flyingrobots/jim-editor][editor]. Earlier repository names (`flyingrobots/jim`,
+`flyingrobots/jedit`, `flyingrobots/amblicit`, `flyingrobots/edict`) redirect
+and appear in older receipts, which are left as they ran. The compiler's
+earlier name, `edict`, survives in literal identifiers: the editor's paths,
+flags and variables (such as
+`jedit/edict/`, `--edict-repo` and `EDICT_REPO`), the `edict.core-cost/v2` cost
+model, [`docs/jim-on-edict.md`](docs/jim-on-edict.md) and the nightly drift
+report's issue title. The `constellation-proof` receipt names the compiler
+commit under `amblicit`.
 
-```sh
-git -C echo switch -c my-jim-echo-work
-```
+## More
 
-Then update `warpspace.toml` and `warpspace.lock.json` when the new baseline is
-worth preserving.
+- [docs/maintaining.md](docs/maintaining.md): the manifest and lock, every
+  `prove` step, moving the constellation forward, and the nightly drift report.
+- [docs/jim-on-edict.md](docs/jim-on-edict.md): what it would take to replace
+  Jim's transitional Rust operation handlers with Ambyte-authored law.
 
-## Devcontainer Posture
+## Contributing
 
-This is intentionally a source constellation first, not a devcontainer. The
-current pain is checkout identity and cross-repo pinning, which the warpspace
-solves directly. A devcontainer can sit on top later to pin Node, Rust/Cargo,
-WASM tooling, and any OS packages once those become the source of drift.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+Apache-2.0, covering this repository's own material. See [LICENSE](LICENSE).
+Referencing the component repositories does not relicense them.
+
+[editor]: https://github.com/flyingrobots/jim-editor
+[echo]: https://github.com/flyingrobots/echo
+[ambyte]: https://github.com/ambyte-lang/ambyte
+[bijou]: https://github.com/flyingrobots/bijou
+[ws-rev]: https://github.com/flyingrobots/jim-warpspace/commit/4ebb4dd45cff9b28dc98f4f809cf4bf5d1fbdbd8
+[milestone-run]: https://github.com/flyingrobots/jim-warpspace/actions/runs/47486949794
+[release]: https://github.com/flyingrobots/jim-warpspace/releases/tag/constellation-proof-2026-12-05
+[glossary]: https://github.com/flyingrobots/continuum/blob/docs/warpspace-vocabulary-86/docs/reference/glossary.md#warpspace-composition
