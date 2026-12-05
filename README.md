@@ -94,22 +94,24 @@ steps below mirror the `prove selected constellation` job.
 Verified from an empty directory on 2026-12-05 at WARPSpace `531f277`, on
 macOS arm64 with fresh rustup, Cargo and npm homes
 (flyingrobots/jim-warpspace#50): every step passed in about 21 minutes and
-used about 8 GiB of disk. A second pass in the same directory, with no rustup
-default and `RUSTUP_TOOLCHAIN=1.96.0` exported, also passed.
+used about 8 GiB of disk. A second pass of the steps before `Write receipt`,
+in the same directory with its build outputs kept, no rustup default and
+`RUSTUP_TOOLCHAIN=1.96.0` exported, also passed.
 
 You need:
 
 - bash, git and jq. Actions runs each `run:` step as `bash -e`, so run every
-  step in bash with `set -e -o pipefail`: without `-e`, a failing command in
-  the middle of a step, such as a missing test name in the ReplaceRange step's
-  check loop, does not stop the run;
+  step in bash with `set -e`, and add `set -o pipefail` only where the step
+  sets it: without `-e`, a failing command in the middle of a step, such as a
+  missing test name in the ReplaceRange step's check loop, does not stop the
+  run;
 - Node 22.23.1 with npm (the version
   `jedit/edict/replace-range/edict.toolchain-lock.json` pins at the selected
   editor commit);
 - rustup with the Rust 1.96.0 toolchain (the same file's pin). Jedit has no
   `rust-toolchain.toml`, so its bare `cargo` commands use whatever toolchain
-  rustup resolves; with no default set, current rustup silently installs and
-  uses the latest stable. Install the pin and select it for the whole session,
+  rustup resolves; with no default set, current rustup installs and uses the
+  latest stable with only a warning. Install the pin and select it for the whole session,
   without changing your global default:
 
   ```sh
