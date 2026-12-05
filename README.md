@@ -165,8 +165,10 @@ earlier name, `edict`, survives in literal identifiers: the editor's paths,
 flags and variables (such as
 `jedit/edict/`, `--edict-repo` and `EDICT_REPO`), the `edict.core-cost/v2` cost
 model, [`docs/jim-on-edict.md`](docs/jim-on-edict.md) and the nightly drift
-report's issue title. The `constellation-proof` receipt names the compiler
-commit under `amblicit`.
+report's issue title, and the `coordinates.edict` field of
+`jim.constellation-proof/v1` receipts, which holds the Ambyte compiler commit.
+The receipt in release `constellation-proof-2026-12-05` named that field
+`amblicit` by mistake; read it as `edict` (see the release notes).
 
 ## More
 
