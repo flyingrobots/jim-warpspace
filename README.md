@@ -92,30 +92,40 @@ There is no one-command local proof yet (flyingrobots/jim-warpspace#21); the
 steps below mirror the `prove selected constellation` job.
 
 Verified from an empty directory on 2026-12-05 at WARPSpace `531f277`, on
-macOS arm64 with fresh rustup, Cargo and npm homes (flyingrobots/jim-warpspace#50):
-every step passed in about 21 minutes and used about 8 GiB of disk.
+macOS arm64 with fresh rustup, Cargo and npm homes
+(flyingrobots/jim-warpspace#50): every step passed in about 21 minutes and
+used about 8 GiB of disk. A second pass in the same directory, with no rustup
+default and `RUSTUP_TOOLCHAIN=1.96.0` exported, also passed.
 
 You need:
 
-- bash, git and jq. The steps use bash syntax (`[[ ]]`, `(( ))`,
-  `set -o pipefail`), so run them in bash, not zsh or sh;
+- bash, git and jq. Actions runs each `run:` step as `bash -e`, so run every
+  step in bash with `set -e -o pipefail`: without `-e`, a failing command in
+  the middle of a step, such as a missing test name in the ReplaceRange step's
+  check loop, does not stop the run;
 - Node 22.23.1 with npm (the version
   `jedit/edict/replace-range/edict.toolchain-lock.json` pins at the selected
   editor commit);
 - rustup with the Rust 1.96.0 toolchain (the same file's pin). Jedit has no
-  `rust-toolchain.toml`, so its `cargo` commands use your default toolchain; on
-  a fresh rustup with no default they fail. Install and select it:
+  `rust-toolchain.toml`, so its bare `cargo` commands use whatever toolchain
+  rustup resolves; with no default set, current rustup silently installs and
+  uses the latest stable. Install the pin and select it for the whole session,
+  without changing your global default:
 
   ```sh
   rustup toolchain install 1.96.0 --profile minimal
-  rustup default 1.96.0
+  export RUSTUP_TOOLCHAIN=1.96.0
   ```
 
-  The workflow installs no extra targets.
+  On Actions, those bare `cargo` commands use the runner's default stable
+  toolchain, and the receipt's `toolchain.rust` records the pin, not every
+  compiler used. The workflow installs no extra targets.
 
 Then, from an empty directory, clone everything over public HTTPS at the
-locked commits. The workflow reads each repository's `.resolved` field; in this
-lock it equals `.rev`:
+locked commits. To reproduce a particular receipt, check out that receipt's
+`warpspace` commit in `warpspace` after the first clone and before the loop,
+because `main` can select newer commits. The workflow reads each repository's
+`.resolved` field; in this lock it equals `.rev`:
 
 ```sh
 git clone https://github.com/flyingrobots/jim-warpspace.git warpspace
@@ -130,10 +140,11 @@ done
 Run each `run:` step of the `prove-lock` job in
 [`.github/workflows/prove.yml`](.github/workflows/prove.yml) in order. A step
 with `working-directory:` runs in that directory; a step without one runs in
-the directory that holds the checkouts. Set only the environment variables the
-step names, and make sure `CARGO_TARGET_DIR` is unset otherwise: the atom write
-and ReplaceRange steps reuse the build `npm run check` left in Jedit's own
-`target` directory. The steps are written for Actions, so substitute as you go:
+the directory that holds the checkouts. Set the environment variables a step
+names for that step only, and keep `CARGO_TARGET_DIR` unset otherwise: the
+atom write and ReplaceRange steps reuse the build `npm run check` left in
+Jedit's own `target` directory. The steps are written for Actions, so
+substitute as you go:
 
 - replace `${{ github.workspace }}` with the directory that holds the
   checkouts;
