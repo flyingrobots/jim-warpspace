@@ -84,7 +84,8 @@ set to `true`.
 Fork this repository and enable Actions on the fork. Every checkout in `prove`
 uses public HTTPS, so a fork needs no secrets. Push any commit to the fork's
 `main`, or run the workflow from the fork's Actions tab, and compare the fork's
-`constellation-proof` receipt with the milestone receipt above. The `run` and
+`constellation-proof` receipt with the milestone receipt above (the release's
+`proof-corrected.json`). The `run` and
 `warpspace` fields name your fork's run and commit, so they differ, and so
 does the wall-clock time in the ReplaceRange `test result:` line; `schema`,
 `coordinates`, `toolchain` and the other recorded results should match.
@@ -167,10 +168,12 @@ substitute as you go:
   WARPSpace commit you cloned, set `GITHUB_STEP_SUMMARY` to a scratch file, and
   expect `run` to name no real run.
 
-Compare your `proof.json` with the milestone receipt as for a fork. In the
-verified run, every field except `warpspace`, `run` and the wall-clock time in
-the ReplaceRange `test result:` line matched release
-`constellation-proof-2026-12-05`.
+Compare your `proof.json` with the milestone receipt, `proof-corrected.json`,
+as for a fork. A local run of WARPSpace `531f2771` (flyingrobots/jim-warpspace#50)
+matched the release's first receipt, `proof.json`, in every field except
+`warpspace`, `run` and the wall-clock time in the ReplaceRange `test result:`
+line. That commit predates the `coordinates.edict` fix, so its receipt carries
+the same `amblicit` key as `proof.json`.
 
 The job's timeout on a GitHub-hosted runner is 90 minutes, and its Rust build
 output is large enough that the workflow frees it before the mutation step.
@@ -205,8 +208,9 @@ flags and variables (such as
 model, [`docs/jim-on-edict.md`](docs/jim-on-edict.md) and the nightly drift
 report's issue title, and the `coordinates.edict` field of
 `jim.constellation-proof/v1` receipts, which holds the Ambyte compiler commit.
-The receipt in release `constellation-proof-2026-12-05` named that field
-`amblicit` by mistake; read it as `edict` (see the release notes).
+The first receipt in release `constellation-proof-2026-12-05`, `proof.json`,
+named that field `amblicit` by mistake; read it as `edict` (see the release
+notes). `proof-corrected.json` uses `edict`.
 
 ## More
 
