@@ -1,10 +1,10 @@
 {
   "kind": "warpspace.constellation-lock.v1",
   "version": 1,
-  "lockedAt": "2026-12-04T22:19:46.000Z",
+  "lockedAt": "2026-12-04T23:17:27.298Z",
   "manifest": {
     "path": "warpspace.toml",
-    "sha256": "54fcf6686912da1ddb5d1dd5f5e8dc9e5114e29170c94d2f7a508f94905bdb6e"
+    "sha256": "d90edc3e815e20a594e822b70b9c03ef9c138a57f6c3c414ae9a8f43b201f227"
   },
   "warpspace": {
     "name": "jim",
@@ -28,11 +28,11 @@
       "resolution": "literal-sha"
     },
     {
-      "name": "edict",
-      "git": "git@github.com:flyingrobots/edict.git",
+      "name": "amblicit",
+      "git": "git@github.com:flyingrobots/amblicit.git",
       "rev": "1f46a521459f57058fe0083c6b7e59d019e5035d",
       "resolved": "1f46a521459f57058fe0083c6b7e59d019e5035d",
-      "path": "edict",
+      "path": "amblicit",
       "resolution": "literal-sha"
     },
     {

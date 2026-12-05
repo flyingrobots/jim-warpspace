@@ -11,9 +11,9 @@ const workflow = read('.github/workflows/prove.yml');
 
 const pinned = (name) => new RegExp(`\\[repos\\.${name}\\][^\\[]*?rev = "([0-9a-f]{40})"`, 'su').exec(manifest)?.[1];
 
-test('the lock is the manifest: its digest and the selected jedit, echo and edict commits agree', () => {
+test('the lock is the manifest: its digest and the selected jedit, echo and amblicit commits agree', () => {
   assert.equal(lock.manifest.sha256, createHash('sha256').update(manifest).digest('hex'));
-  for (const name of ['jedit', 'echo', 'edict']) {
+  for (const name of ['jedit', 'echo', 'amblicit']) {
     const entry = lock.repos.find((repo) => repo.name === name);
     assert.ok(pinned(name), `${name} is pinned to a full commit`);
     assert.equal(entry.rev, pinned(name));
@@ -25,12 +25,12 @@ test('the lock is the manifest: its digest and the selected jedit, echo and edic
 // at (jedit's `edict/replace-range/edict.toolchain-lock.json`).
 test('the selection is the Echo and compiler commits Jim reads through tick_once at', () => {
   assert.equal(pinned('echo'), '6c02bc5e036c6396797427d3a6ca3c406d80ae97');
-  assert.equal(pinned('edict'), '1f46a521459f57058fe0083c6b7e59d019e5035d');
+  assert.equal(pinned('amblicit'), '1f46a521459f57058fe0083c6b7e59d019e5035d');
 });
 
 test('prove runs Jim\'s bounded read through Echo\'s tick and names it in the receipt', () => {
   assert.match(workflow, /node --test edict\/bounded-read\/tests\/package-chain\.spec\.mjs/u);
-  assert.match(workflow, /EDICT_REPO: \$\{\{ github\.workspace \}\}\/edict/u);
+  assert.match(workflow, /EDICT_REPO: \$\{\{ github\.workspace \}\}\/amblicit$/mu);
   assert.match(workflow, /JEDIT_BOUNDED_READ_HOST_OK/u);
   assert.match(workflow, /"jedit bounded read through echo tick_once"/u);
   assert.match(workflow, /boundedRead: \$read/u);
@@ -46,6 +46,22 @@ test('prove runs Jim\'s low-U mutation through the host, calibrates it, and name
   assert.match(workflow, /W9-LOW-U-RED/u);
   assert.match(workflow, /"jedit w9 low-u mutation through the host \(echo#1085 option 3\)"/u);
   assert.match(workflow, /lowUMutation: \{observed: \$lowU, calibrationRed: \$lowURed\}/u);
+});
+
+// The compiler repository is flyingrobots/amblicit. Its earlier name survives
+// only in Jedit's own paths and flags and in the nightly drift report.
+test('the manifest, lock and prove workflow name the compiler by its current repository', () => {
+  const entry = lock.repos.find((repo) => repo.name === 'amblicit');
+  assert.equal(entry.git, 'git@github.com:flyingrobots/amblicit.git');
+  assert.equal(entry.path, 'amblicit');
+  assert.match(manifest, /^\[repos\.amblicit\]\ngit = "git@github\.com:flyingrobots\/amblicit\.git"$/mu);
+  for (const [name, text] of [['manifest', manifest], ['lock', JSON.stringify(lock)], ['workflow', workflow]]) {
+    assert.doesNotMatch(text, /flyingrobots\/edict|repos\.edict|"name":"edict"/u, `${name} still names the edict repository`);
+  }
+  assert.match(workflow, /for repo in jedit echo amblicit bijou; do/u);
+  assert.match(workflow, /repository: flyingrobots\/amblicit\n\s+ref: \$\{\{ steps\.lock\.outputs\.amblicit \}\}\n\s+path: amblicit/u);
+  assert.match(workflow, /--edict-repo \.\.\/amblicit/u);
+  assert.match(workflow, /coordinates: \{jedit: \$jedit, echo: \$echo, amblicit: \$amblicit, bijou: \$bijou\}/u);
 });
 
 test('prove runs this repository\'s tests', () => {

@@ -1,11 +1,11 @@
 name: prove
 
 # The lock selects coordinates; this workflow proves them. `prove-lock` runs
-# Jedit's full suite and Edict package chain at exactly the Jedit, Echo, and
-# Edict commits warpspace.lock.json selects, fails unless Jedit's committed
+# Jedit's full suite and Ambyte package chain at exactly the Jedit, Echo, and
+# Ambyte compiler commits warpspace.lock.json selects, fails unless Jedit's committed
 # pins already equal that selection, and requires the Bijou packages Jedit
 # installs from npm to carry the versions of the selected Bijou commit. `try-latest` asks nightly whether Jedit
-# main still works on Echo main and Edict main, and keeps one drift issue
+# main still works on Echo main and Ambyte compiler main, and keeps one drift issue
 # current with the answer.
 
 on:
@@ -39,7 +39,7 @@ jobs:
         id: lock
         working-directory: warpspace
         run: |
-          for repo in jedit echo edict bijou; do
+          for repo in jedit echo amblicit bijou; do
             rev="$(jq -er --arg name "$repo" '.repos[] | select(.name == $name) | .resolved' warpspace.lock.json)"
             echo "$repo=$rev" >> "$GITHUB_OUTPUT"
           done
@@ -58,9 +58,9 @@ jobs:
 
       - uses: actions/checkout@v6.0.2
         with:
-          repository: flyingrobots/edict
-          ref: ${{ steps.lock.outputs.edict }}
-          path: edict
+          repository: flyingrobots/amblicit
+          ref: ${{ steps.lock.outputs.amblicit }}
+          path: amblicit
 
       - uses: actions/checkout@v6.0.2
         with:
@@ -92,17 +92,17 @@ jobs:
         working-directory: jedit
         run: npm ci
 
-      - name: Regenerate Jedit for the selected Echo and Edict
+      - name: Regenerate Jedit for the selected Echo and Ambyte compiler
         working-directory: jedit
         env:
           CARGO_TARGET_DIR: ${{ github.workspace }}/relock-target
-        run: node scripts/deps/echo-edict-relock.mjs --echo-repo ../echo --edict-repo ../edict
+        run: node scripts/deps/echo-edict-relock.mjs --echo-repo ../echo --edict-repo ../amblicit
 
       - name: Require Jedit's committed pins to equal the selection
         working-directory: jedit
         run: |
           if ! git diff --quiet; then
-            echo "Jedit ${{ steps.lock.outputs.jedit }} is not pinned to the selected Echo and Edict:" >&2
+            echo "Jedit ${{ steps.lock.outputs.jedit }} is not pinned to the selected Echo and Ambyte compiler:" >&2
             git diff --stat >&2
             exit 1
           fi
@@ -142,7 +142,7 @@ jobs:
       - name: Run Jim's bounded read through Echo's tick
         working-directory: jedit
         env:
-          EDICT_REPO: ${{ github.workspace }}/edict
+          EDICT_REPO: ${{ github.workspace }}/amblicit
           ECHO_REPO: ${{ github.workspace }}/echo
           # The relock's target already holds this Echo's crates; a second
           # target directory for the same pins exhausts the runner's disk.
@@ -206,7 +206,7 @@ jobs:
       - name: Hold the rope ReplaceRange static bound under its budget and Echo's ceilings
         working-directory: jedit
         env:
-          EDICT_REPO: ${{ github.workspace }}/edict
+          EDICT_REPO: ${{ github.workspace }}/amblicit
           ECHO_REPO: ${{ github.workspace }}/echo
           CARGO_TARGET_DIR: ${{ github.workspace }}/relock-target
           RUST_TOOLCHAIN: ${{ steps.toolchain.outputs.rust }}
@@ -233,7 +233,7 @@ jobs:
       - name: Run Jim's W9 low-U mutation through the host
         working-directory: jedit
         env:
-          EDICT_REPO: ${{ github.workspace }}/edict
+          EDICT_REPO: ${{ github.workspace }}/amblicit
           ECHO_REPO: ${{ github.workspace }}/echo
         run: |
           set -o pipefail
@@ -258,16 +258,16 @@ jobs:
             --argjson ropeStaticBound "$rope_static_bound" \
             --arg jedit '${{ steps.lock.outputs.jedit }}' \
             --arg echo '${{ steps.lock.outputs.echo }}' \
-            --arg edict '${{ steps.lock.outputs.edict }}' \
+            --arg amblicit '${{ steps.lock.outputs.amblicit }}' \
             --arg bijou '${{ steps.lock.outputs.bijou }}' \
             --arg node '${{ steps.toolchain.outputs.node }}' \
             --arg rust '${{ steps.toolchain.outputs.rust }}' \
             --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             --arg warpspace "$GITHUB_SHA" \
             '{schema: "jim.constellation-proof/v1", warpspace: $warpspace,
-              coordinates: {jedit: $jedit, echo: $echo, edict: $edict, bijou: $bijou},
+              coordinates: {jedit: $jedit, echo: $echo, amblicit: $amblicit, bijou: $bijou},
               toolchain: {node: $node, rust: $rust},
-              proved: ["jedit pins equal selection", "jedit npm bijou versions equal selection", "npm run check", "edict package chain", "jedit bounded read through echo tick_once", "jedit w9 low-u mutation through the host (echo#1085 option 3)", "jedit atom write through echo tick_once with wal recovery", "jedit replace-range one-leaf and boundary edits through echo tick_once with wal recovery", "jedit rope replace-range static bound within declared budget within echo ceilings"],
+              proved: ["jedit pins equal selection", "jedit npm bijou versions equal selection", "npm run check", "ambyte package chain", "jedit bounded read through echo tick_once", "jedit w9 low-u mutation through the host (echo#1085 option 3)", "jedit atom write through echo tick_once with wal recovery", "jedit replace-range one-leaf and boundary edits through echo tick_once with wal recovery", "jedit rope replace-range static bound within declared budget within echo ceilings"],
               boundedRead: $read,
               lowUMutation: {observed: $lowU, calibrationRed: $lowURed},
               atomWrite: $atomWrite,
@@ -288,7 +288,7 @@ jobs:
           path: proof.json
 
   try-latest:
-    name: try Echo and Edict main
+    name: try Echo and Ambyte compiler main
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -313,8 +313,8 @@ jobs:
 
       - uses: actions/checkout@v6.0.2
         with:
-          repository: flyingrobots/edict
-          path: edict
+          repository: flyingrobots/amblicit
+          path: amblicit
 
       - name: Read coordinates and pinned toolchain
         id: coords
@@ -323,7 +323,7 @@ jobs:
           {
             echo "jedit=$(git -C jedit rev-parse HEAD)"
             echo "echo=$(git -C echo rev-parse HEAD)"
-            echo "edict=$(git -C edict rev-parse HEAD)"
+            echo "edict=$(git -C amblicit rev-parse HEAD)"
             echo "node=$(jq -er .validation.nodeVersion "$lock")"
             echo "rust=$(jq -er .rust.toolchain "$lock")"
           } >> "$GITHUB_OUTPUT"
@@ -341,12 +341,12 @@ jobs:
         working-directory: jedit
         run: npm ci
 
-      - name: Regenerate Jedit for Echo and Edict main
+      - name: Regenerate Jedit for Echo and Ambyte compiler main
         id: relock
         working-directory: jedit
         env:
           CARGO_TARGET_DIR: ${{ github.workspace }}/relock-target
-        run: node scripts/deps/echo-edict-relock.mjs --echo-repo ../echo --edict-repo ../edict
+        run: node scripts/deps/echo-edict-relock.mjs --echo-repo ../echo --edict-repo ../amblicit
 
       - name: Run Jedit's full suite
         id: check
