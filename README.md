@@ -51,9 +51,9 @@ digest are attached to the [milestone release][release] as a durable copy.
 
 | Repository | Commit | Why |
 | --- | --- | --- |
-| [flyingrobots/jim-editor][editor] | `5c0214a0` | Jim's editor main with the authored ReplaceRange (flyingrobots/jim-editor#296) and the schedule-row and `bufferKey` fixes (flyingrobots/jim-editor#473) |
-| [flyingrobots/echo][echo] | `6c02bc5e` | the Echo commit that Jedit commit is pinned to |
-| [ambyte-lang/ambyte][ambyte] (the Ambyte compiler) | `1f46a521` | the compiler commit that Jedit commit is pinned to |
+| [flyingrobots/jim-editor][editor] | `1d4654ff` | Jim's editor main with the authored ReplaceRange (flyingrobots/jim-editor#296), the schedule-row and `bufferKey` fixes (flyingrobots/jim-editor#473) and the relock to Echo main (flyingrobots/jim-editor#475) |
+| [flyingrobots/echo][echo] | `d1701c13` | the Echo commit that editor commit is pinned to: Echo main with the batched promotion (flyingrobots/echo#1327, #1331, #1332), the runtime allocation check (flyingrobots/echo#1325) and the cross-check refresh (flyingrobots/echo#1355) |
+| [ambyte-lang/ambyte][ambyte] (the Ambyte compiler) | `1f46a521` | the compiler commit that editor commit is pinned to |
 | [flyingrobots/bijou][bijou] | `123f4a61` | the 7.2.0 release Jedit installs from npm |
 
 These are the commits run 47443763446 checked. If `warpspace.lock.json` on main
@@ -113,8 +113,19 @@ done
 
 Run each `run:` step of the `prove-lock` job in
 [`.github/workflows/prove.yml`](.github/workflows/prove.yml) in order, from the
-directory and with the environment variables the step names. Replace
-`${{ github.workspace }}` with the directory that holds the checkouts.
+directory and with the environment variables the step names. The steps are
+written for Actions, so substitute as you go:
+
+- replace `${{ github.workspace }}` with the directory that holds the
+  checkouts;
+- skip the `uses:` steps: the clone loop above replaces the checkouts, and
+  `setup-node` is the Node release you installed;
+- the `Read selected coordinates` and `Read pinned toolchain` steps write to
+  `$GITHUB_OUTPUT`. Set `GITHUB_OUTPUT` to a scratch file before them, and
+  replace each later `${{ steps.lock.outputs.NAME }}` or
+  `${{ steps.toolchain.outputs.NAME }}` with the `NAME=` value that file holds;
+- the `Free the earlier build outputs` step only reclaims runner disk, and you
+  can skip it locally if you have the space.
 
 The job's timeout on a GitHub-hosted runner is 90 minutes, and its Rust build
 output is large enough that the workflow frees it before the mutation step.
