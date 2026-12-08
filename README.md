@@ -50,6 +50,15 @@ unchanged, but that receipt lacks `coordinates.edict` and does not conform to
 `jim.constellation-proof/v1` (flyingrobots/jim-warpspace#51).
 [docs/maintaining.md](docs/maintaining.md) describes each step in full.
 
+## Promotion gate
+
+Before `prove` builds anything, it runs Echo's component promotion status
+(`scripts/component-promotion-status.sh`) on the selected Echo commit through
+`scripts/require-promoted-echo.sh`. Only `current` passes. A `pending` commit,
+an error, and a commit that predates the status script are all refused, and the
+refusal names the open promotion pull request or failure issue when one exists
+(echo#1336). Select the promotion merge commit, not a source commit after it.
+
 ## Selected Constellation
 
 | Repository | Commit | Why |
