@@ -35,7 +35,7 @@ test('a pending revision is refused and names the open promotion pull request', 
 });
 
 test('the lookup asks for the promotion-queue head and the failure label, not titles', (t) => {
-  const result = run(t, { state: 'pending', code: 3, gh: 'echo "$*" >&2' });
+  const result = run(t, { state: 'pending', code: 3, gh: 'echo "$*"' });
   assert.match(result.stderr, /--head promotion-queue/);
   assert.match(result.stderr, /--label component-promotion-failure/);
 });
