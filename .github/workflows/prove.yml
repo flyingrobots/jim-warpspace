@@ -73,6 +73,18 @@ jobs:
           ref: ${{ steps.lock.outputs.bijou }}
           path: bijou
 
+      # echo#1336: refuse a selected Echo whose provider components are not
+      # promoted. Echo's current status script judges the selected commit, so
+      # a selection that predates the script is refused rather than skipped.
+      - name: Require the selected Echo to have promoted components
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git -C echo fetch --depth 1 origin main
+          git -C echo show FETCH_HEAD:scripts/component-promotion-status.sh > "$RUNNER_TEMP/component-promotion-status.sh"
+          ECHO_STATUS_SCRIPT="$RUNNER_TEMP/component-promotion-status.sh" \
+            bash warpspace/scripts/require-promoted-echo.sh echo '${{ steps.lock.outputs.echo }}'
+
       - name: Read pinned toolchain
         id: toolchain
         run: |
@@ -272,7 +284,7 @@ jobs:
             '{schema: "jim.constellation-proof/v1", warpspace: $warpspace,
               coordinates: {jedit: $jedit, echo: $echo, edict: $amblicit, bijou: $bijou},
               toolchain: {node: $node, rust: $rust},
-              proved: ["jedit pins equal selection", "jedit npm bijou versions equal selection", "npm run check", "ambyte package chain", "jedit bounded read through echo tick_once", "jedit w9 low-u mutation through the host (echo#1085 option 3)", "jedit atom write through echo tick_once with wal recovery", "jedit replace-range one-leaf and boundary edits through echo tick_once with wal recovery", "jedit rope replace-range static bound within declared budget within echo ceilings"],
+              proved: ["echo components promoted at the selected commit", "jedit pins equal selection", "jedit npm bijou versions equal selection", "npm run check", "ambyte package chain", "jedit bounded read through echo tick_once", "jedit w9 low-u mutation through the host (echo#1085 option 3)", "jedit atom write through echo tick_once with wal recovery", "jedit replace-range one-leaf and boundary edits through echo tick_once with wal recovery", "jedit rope replace-range static bound within declared budget within echo ceilings"],
               boundedRead: $read,
               lowUMutation: {observed: $lowU, calibrationRed: $lowURed},
               atomWrite: $atomWrite,
