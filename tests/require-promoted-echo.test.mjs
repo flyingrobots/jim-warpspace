@@ -34,6 +34,19 @@ test('a pending revision is refused and names the open promotion pull request', 
   assert.match(result.stderr, /echo\/pull\/1700/);
 });
 
+test('the lookup asks for the promotion-queue head and the failure label, not titles', (t) => {
+  const result = run(t, { state: 'pending', code: 3, gh: 'echo "$*" >&2' });
+  assert.match(result.stderr, /--head promotion-queue/);
+  assert.match(result.stderr, /--label component-promotion-failure/);
+});
+
+test('a failed lookup is reported, never read as no open promotion work', (t) => {
+  const result = run(t, { state: 'pending', code: 3, gh: 'exit 1' });
+  assert.equal(result.status, 3);
+  assert.match(result.stderr, /could not be looked up/);
+  assert.doesNotMatch(result.stderr, /no open promotion pull request/);
+});
+
 test('a pending revision with no open promotion is refused and says so', (t) => {
   const result = run(t, { state: 'pending', code: 3 });
   assert.notEqual(result.status, 0);

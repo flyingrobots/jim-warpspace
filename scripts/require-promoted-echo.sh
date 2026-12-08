@@ -24,13 +24,16 @@ case $code in
     echo "Echo $rev has promoted components ($state)."
     ;;
   3)
-    open=$(gh pr list -R flyingrobots/echo --state open --search 'promote components in:title' \
-      --json url --jq '.[].url' 2>/dev/null | head -n 3)
-    failed=$(gh issue list -R flyingrobots/echo --state open --search 'promotion failure in:title' \
-      --json url --jq '.[].url' 2>/dev/null | head -n 3)
+    lookup_ok=1
+    open=$(gh pr list -R flyingrobots/echo --state open --head promotion-queue \
+      --json url --jq '.[].url' 2>/dev/null | head -n 3; exit "${PIPESTATUS[0]}") || lookup_ok=0
+    failed=$(gh issue list -R flyingrobots/echo --state open --label component-promotion-failure \
+      --json url --jq '.[].url' 2>/dev/null | head -n 3; exit "${PIPESTATUS[0]}") || lookup_ok=0
     echo "Echo $rev has unpromoted components (state: $state)." >&2
     if [[ -n "$open$failed" ]]; then
       echo "Open promotion work: $(echo "$open $failed" | xargs)" >&2
+    elif [[ $lookup_ok == 0 ]]; then
+      echo "Open promotion work could not be looked up; pin the promotion merge commit." >&2
     else
       echo "There is no open promotion pull request or failure issue; pin the promotion merge commit." >&2
     fi
